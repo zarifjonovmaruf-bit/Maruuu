@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Кундалик">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#00a862">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Кундалик ҳисоб</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact personal ledger — a bank app that tells the truth
+   IDEA: a pocket day-book: one page per day, plans on top, money below
+   PICTURE: the live day itself — green band with balance, plan list, meters
+   COLOUR and TYPE: white, ink, signal green band; red/amber only for warnings; Manrope + Inter
+   LAYOUT: phone column ≤640px, sticky green header, bottom tab bar with safe areas */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ed);--mut:light-dark(#5b6168,#9fb3a8);--line:light-dark(#e4e7e5,#1d3328);--card:light-dark(#f5f8f6,#0d1f16);--g:#00a862;--gd:light-dark(#007a47,#3ccf8e);--mist:light-dark(#eafaf2,#0f2a1c);--red:light-dark(#c8281c,#ff8a7e);--redbg:light-dark(#fdecea,#3a1512);--amb:light-dark(#8a5200,#f3b65a);--ambbg:light-dark(#fff4e0,#33240c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num{font-family:Manrope,Inter,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.hide{display:none!important}
+/* lock */
+#lock{min-height:100dvh;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);background:var(--g);color:#fff}
+.lk{width:min(340px,100%);text-align:center}
+.lk h1{font-size:34px;line-height:1.05;margin:0 0 6px}
+.lk p{margin:0 0 26px;opacity:.9;min-height:24px}
+.dots{display:flex;gap:16px;justify-content:center;margin-bottom:30px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}
+.dots i.on{background:#fff}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pad button{height:68px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font:700 26px Manrope,sans-serif;width:68px;justify-self:center}
+.pad button:active{background:rgba(255,255,255,.35)}
+.pad .ghost{background:none;font-size:15px;font-weight:600}
+.forgot{margin-top:22px;color:#fff;opacity:.85;text-decoration:underline;font-size:14px;min-height:44px}
+/* app */
+#app{max-width:640px;margin:0 auto;min-height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
+header{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 18px;position:sticky;top:0;z-index:5}
+.hrow{display:flex;align-items:center;gap:8px}
+.hrow h1{flex:1;font-size:20px;margin:0;text-align:center;line-height:1.2}
+.hrow small{display:block;font:500 13px Inter,sans-serif;opacity:.85}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14)}
+.ib svg{width:22px;height:22px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stats div{background:rgba(255,255,255,.14);border-radius:12px;padding:8px 10px}
+.stats b{display:block;font:800 clamp(15px,4.4vw,19px) Manrope,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats span{font-size:13px;opacity:.9}
+main{padding:16px}
+.al{display:block;padding:10px 12px;border-radius:12px;margin-bottom:8px;font-size:15px}
+.al.r{background:var(--redbg);color:var(--red)}.al.a{background:var(--ambbg);color:var(--amb)}.al.i{background:var(--mist);color:var(--gd)}
+.al b{font-weight:600}
+h2{font-size:22px;margin:22px 0 10px;line-height:1.1}
+h2:first-child{margin-top:4px}
+.sub{color:var(--mut);font-size:14px;margin:-4px 0 12px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1}
+.add{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px;margin-bottom:12px}
+input,select,textarea{font-size:16px;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--g);outline:none}
+.btn{min-height:46px;padding:0 16px;border-radius:12px;background:var(--g);color:#fff;font-weight:600;white-space:nowrap}
+.btn.sec{background:var(--mist);color:var(--gd)}
+.btn.out{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.btn.red{background:var(--redbg);color:var(--red)}
+.plan{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.ck{width:30px;height:30px;border-radius:9px;border:2px solid var(--g);flex:none;display:grid;place-items:center;color:#fff}
+.ck.on{background:var(--g)}
+.ck svg{width:18px;height:18px}
+.ptime{font:700 15px Manrope,sans-serif;width:48px;flex:none;color:var(--mut)}
+.ptxt{flex:1;overflow-wrap:anywhere}
+.done .ptxt{text-decoration:line-through;color:var(--mut)}
+.chip{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.chip.g{background:var(--mist);color:var(--gd)}.chip.r{background:var(--redbg);color:var(--red)}.chip.a{background:var(--ambbg);color:var(--amb)}.chip.n{background:var(--card);color:var(--mut);border:1px solid var(--line)}
+.x{width:36px;height:36px;border-radius:10px;color:var(--mut);display:grid;place-items:center;flex:none}
+.x svg{width:18px;height:18px}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:var(--g);border-radius:99px}
+.meter i.a{background:#e8a33a}.meter i.r{background:#e5483b}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tx{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.tx .amt{font:700 16px Manrope,sans-serif;white-space:nowrap}
+.tx .amt.p{color:var(--gd)}
+.tx small{display:block;color:var(--mut);font-size:13.5px;overflow-wrap:anywhere}
+.empty{color:var(--mut);text-align:center;padding:22px 10px;font-size:15px}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut)}
+.kv b{color:var(--ink);font-weight:600;white-space:nowrap}
+.bars{display:flex;align-items:flex-end;gap:2px;height:120px;padding-top:6px}
+.bars i{flex:1;background:var(--g);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.bars i.r{background:#e5483b}
+.blab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-top:4px}
+.crow{margin-bottom:12px}
+.crow .kv{color:var(--ink);font-size:15px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--mut)}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--gd)}
+/* sheet */
+#bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+#sheet{background:var(--bg);width:min(640px,100%);border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:90dvh;overflow:auto}
+#sheet h3{margin:0 0 14px;font-size:21px}
+#sheet label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);font-size:15px}
+.chips button.on{background:var(--g);border-color:var(--g);color:#fff}
+.big{font:800 28px Manrope,sans-serif!important;min-height:58px!important}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 76px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;z-index:30;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100% - 24px);font-size:15px}
+#toast button{color:var(--g);font-weight:700;min-height:32px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+@media(max-width:420px){.add{grid-template-columns:84px minmax(0,1fr)}.add .btn{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+</head>
+<body>
+<section id="lock">
+  <div class="lk">
+    <h1>Кундалик</h1>
+    <p id="lmsg">Юкланмоқда…</p>
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="pad"></div>
+    <button class="btn hide" id="fidb" style="background:#fff;color:#007a47;width:100%;margin-top:22px">Face ID билан очиш</button>
+    <button class="forgot" id="forgot">PIN эсдан чиқдими?</button>
+  </div>
+</section>
+
+<div id="app" class="hide">
+  <header>
+    <div class="hrow">
+      <button class="ib" id="prev" aria-label="Олдинги кун"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1 id="dtitle"></h1>
+      <button class="ib" id="next" aria-label="Кейинги кун"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="ib" id="lockb" aria-label="Қулфлаш"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></button>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <main id="main"></main>
+  <nav><div id="tabs"></div></nav>
+</div>
+<div id="bg" class="hide"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="hide"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const today=()=>ymd(new Date());
+const fmt=n=>Math.round(n||0).toLocaleString('ru-RU')+' сўм';
+const short=n=>{n=Math.round(n||0);const a=Math.abs(n);return a>=1e6?(n/1e6).toFixed(a>=1e7?0:1).replace('.',',')+' млн':a>=1e3?Math.round(n/1e3)+' минг':String(n)};
+const nid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-5);
+const MON=['январ','феврал','март','апрел','май','июн','июл','август','сентябр','октябр','ноябр','декабр'];
+const WD=['Якшанба','Душанба','Сешанба','Чоршанба','Пайшанба','Жума','Шанба'];
+const dObj=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
+const human=d=>{const t=dObj(d);return WD[t.getDay()]+', '+t.getDate()+' '+MON[t.getMonth()]};
+const monName=k=>{const[y,m]=k.split('-').map(Number);return MON[m-1][0].toUpperCase()+MON[m-1].slice(1)+' '+y};
+const prevMon=k=>{let[y,m]=k.split('-').map(Number);m--;if(!m){m=12;y--}return y+'-'+pad2(m)};
+const shift=(d,n)=>{const t=dObj(d);t.setDate(t.getDate()+n);return ymd(t)};
+const I={check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>',
+ del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+ plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 10l2 2 4-4M8 16h8"/></svg>',
+ money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="3"/><circle cx="12" cy="12.5" r="2.5"/></svg>',
+ down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6l6 6 4-4 6 7M20 10v5h-5"/></svg>',
+ rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>'};
+
+/* ---------- storage: Claude cloud (private per user) or this browser ---------- */
+let col=null,cloud=false;
+const st={settings:null,months:{}};
+const LS='kundalik:';
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(LS+k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v))}catch(e){}};
+const DEF=()=>({pin:null,daily:0,cats:[
+ ...['Озиқ-овқат','Транспорт','Кафе ва ресторан','Коммунал тўловлар','Алоқа ва интернет','Кийим-кечак','Кўнгилочар','Соғлиқ','Бошқа харажат'].map(n=>({id:nid(),n,t:'e',r:false,l:0})),
+ ...['Маош','Қўшимча даромад','Бошқа кирим'].map(n=>({id:nid(),n,t:'i',r:false,l:0}))]});
+async function initStore(){try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}}
+async function readDoc(k){
+  if(!col)return lsGet(k);
+  for(let i=0;i<2;i++){
+    try{const s=await col.doc(k).get();return s.exists?JSON.parse(JSON.stringify(s.data())):null}
+    catch(e){await new Promise(r=>setTimeout(r,700+Math.random()*500))}
+  }
+  throw new Error('read');
+}
+const tm={},busy={},dirty={};
+function save(k){dirty[k]=true;clearTimeout(tm[k]);tm[k]=setTimeout(()=>flush(k),500)}
+async function flush(k){
+  if(busy[k]){tm[k]=setTimeout(()=>flush(k),300);return}
+  if(!dirty[k])return;dirty[k]=false;busy[k]=true;
+  const v=k==='settings'?st.settings:st.months[k.slice(2)];
+  if(col){try{await col.doc(k).set(v)}catch(e){dirty[k]=true;toast('Сақланмади, қайта уриниляпти…');tm[k]=setTimeout(()=>flush(k),3000)}}
+  else lsSet(k,v);
+  busy[k]=false;
+}
+async function ensureMonth(m){if(!st.months[m])st.months[m]=(await readDoc('m-'+m))||{tx:[],plans:[]};return st.months[m]}
+const M=d=>st.months[d.slice(0,7)];
+const saveM=d=>save('m-'+d.slice(0,7));
+const cat=id=>st.settings.cats.find(c=>c.id===id)||{n:'—',t:'e'};
+
+/* ---------- PIN lock ---------- */
+let buf='',lmode='enter',first='',fails=0,until=0,hiddenAt=0;
+async function hash(p){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('kundalik|'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch(e){let h=5381;for(const c of 'kundalik|'+p)h=((h*33)^c.charCodeAt(0))>>>0;return 'f'+h.toString(16)}
+}
+const MSG={enter:'PIN кодни киритинг',set1:'Янги 4 хонали PIN ўйлаб топинг',set2:'PIN кодни яна бир марта киритинг',old:'Ҳозирги PIN кодни киритинг'};
+$('#pad').innerHTML=['1','2','3','4','5','6','7','8','9','c','0','b'].map(k=>k==='c'?'<button class="ghost" data-k="c">Тозалаш</button>':k==='b'?'<button class="ghost" data-k="b" aria-label="Ўчириш">⌫</button>':`<button data-k="${k}">${k}</button>`).join('');
+function dots(){[...$('#dots').children].forEach((d,i)=>d.classList.toggle('on',i<buf.length))}
+function lmsg(t){$('#lmsg').textContent=t}
+function bad(t){const d=$('#dots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');buf='';dots();lmsg(t)}
+$('#pad').addEventListener('click',async e=>{
+  const k=e.target.closest('button')?.dataset.k;if(!k||!st.settings)return;
+  if(Date.now()<until){lmsg('Кутинг: '+Math.ceil((until-Date.now())/1000)+' сония');return}
+  if(k==='c'){buf='';dots();return}
+  if(k==='b'){buf=buf.slice(0,-1);dots();return}
+  if(buf.length>=4)return;
+  buf+=k;dots();
+  if(buf.length<4)return;
+  const p=buf;
+  if(lmode==='set1'){first=p;buf='';dots();lmode='set2';lmsg(MSG.set2);return}
+  if(lmode==='set2'){
+    if(p!==first){lmode='set1';bad('Мос келмади. Қайтадан янги PIN киритинг');return}
+    st.settings.pin=await hash(p);save('settings');buf='';dots();toast('PIN сақланди');unlock();return}
+  const ok=(await hash(p))===st.settings.pin;
+  if(lmode==='old'){if(ok){buf='';dots();lmode='set1';lmsg(MSG.set1)}else bad('Нотўғри PIN');return}
+  if(ok){fails=0;buf='';dots();unlock()}
+  else{fails++;if(fails>=5){until=Date.now()+30000;fails=0;bad('5 марта хато. 30 сония кутинг')}else bad('Нотўғри PIN ('+(5-fails)+' уриниш қолди)')}
+});
+$('#forgot').onclick=()=>sheet(`<h3>PIN'ни янгилаш</h3><p>Маълумотларингиз ўчмайди, фақат PIN алмашади. Тасдиқлаш учун пастга <b>ТАСДИҚ</b> деб ёзинг.</p><input id="fz" autocomplete="off"><div class="row" style="margin-top:14px"><button class="btn out grow" data-close>Бекор</button><button class="btn grow" id="fzb">Янгилаш</button></div>`,()=>{
+  $('#fzb').onclick=()=>{if($('#fz').value.trim().toUpperCase()!=='ТАСДИҚ'){toast('ТАСДИҚ деб ёзинг');return}closeSheet();lmode='set1';buf='';dots();lmsg(MSG.set1);showFid()}});
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const fidOk=()=>!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext);
+async function fidRegister(){
+  const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Кундалик'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'kundalik',displayName:'Кундалик ҳисоб'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});
+  st.settings.fid=b64(c.rawId);save('settings');
+}
+async function fidUnlock(){
+  if(!st.settings?.fid||!fidOk())return;
+  try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(st.settings.fid)}],userVerification:'required',timeout:60000}});if(lmode==='enter'){fails=0;buf='';dots();unlock()}}
+  catch(e){lmsg('Face ID ўтмади. PIN киритинг ёки қайта уриниб кўринг')}
+}
+$('#fidb').onclick=fidUnlock;
+function showFid(){$('#fidb').classList.toggle('hide',!(st.settings?.fid&&fidOk()&&lmode==='enter'))}
+function lock(){if(!st.settings?.pin)return;closeSheet();$('#app').classList.add('hide');$('#lock').classList.remove('hide');lmode='enter';buf='';dots();lmsg(MSG.enter);$('#forgot').classList.remove('hide');showFid()}
+function unlock(){$('#fidb').classList.add('hide');$('#lock').classList.add('hide');$('#app').classList.remove('hide');render()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>60000)lock()});
+document.addEventListener('keydown',e=>{if(!$('#lock').classList.contains('hide')&&/^[0-9]$/.test(e.key))$(`#pad [data-k="${e.key}"]`)?.click();if(e.key==='Escape')closeSheet()});
+
+/* ---------- UI helpers ---------- */
+let tt;
+function toast(t,undo){const el=$('#toast');el.innerHTML='<span>'+esc(t)+'</span>'+(undo?'<button>Қайтариш</button>':'');el.classList.remove('hide');if(undo)el.querySelector('button').onclick=()=>{undo();el.classList.add('hide')};clearTimeout(tt);tt=setTimeout(()=>el.classList.add('hide'),undo?5000:3200)}
+function sheet(html,mount){$('#sheet').innerHTML=html;$('#bg').classList.remove('hide');mount&&mount();const f=$('#sheet input');f&&setTimeout(()=>f.focus(),60)}
+function closeSheet(){$('#bg').classList.add('hide');$('#sheet').innerHTML=''}
+$('#bg').addEventListener('click',e=>{if(e.target.id==='bg'||e.target.closest('[data-close]'))closeSheet()});
+const num=v=>Number(String(v).replace(/[^\d]/g,''))||0;
+
+/* ---------- calculations ---------- */
+const dayTx=d=>M(d).tx.filter(t=>t.d===d);
+const sum=(a,t)=>a.filter(x=>x.t===t).reduce((s,x)=>s+x.a,0);
+const monTx=k=>(st.months[k]?.tx)||[];
+const catSpent=(k,id)=>monTx(k).filter(t=>t.t==='e'&&t.c===id).reduce((s,x)=>s+x.a,0);
+function alerts(){
+  const d=today(),k=d.slice(0,7),out=[];
+  const de=sum(dayTx(d),'e'),S=st.settings;
+  if(S.daily>0){if(de>S.daily)out.push(['r','Бугунги харажат кунлик лимитдан <b>'+fmt(de-S.daily)+'</b> ошди']);else if(de>=S.daily*.8)out.push(['a','Кунлик лимитнинг <b>'+Math.round(de/S.daily*100)+'%</b> ишлатилди'])}
+  S.cats.filter(c=>c.r&&c.l>0).forEach(c=>{const s=catSpent(k,c.id),p=s/c.l;
+    if(p>=1)out.push(['r','<b>'+esc(c.n)+'</b>: ойлик лимитдан '+fmt(s-c.l)+' ошди. Камайтирилмади']);
+    else if(p>=.8)out.push(['a','<b>'+esc(c.n)+'</b>: лимитнинг '+Math.round(p*100)+'% ишлатилди, эҳтиёт бўлинг'])});
+  const mi=sum(monTx(k),'i'),me=sum(monTx(k),'e');
+  if(me>mi&&me>0)out.push(['a','Бу ой чиқим киримдан <b>'+fmt(me-mi)+'</b> кўп']);
+  const y=shift(d,-1),ym=st.months[y.slice(0,7)];
+  const yl=ym?ym.plans.filter(p=>p.d===y&&!p.done).length:0;
+  if(yl)out.push(['r','Кечаги <b>'+yl+'</b> та режа бажарилмади']);
+  const tl=M(d).plans.filter(p=>p.d===d&&!p.done).length;
+  if(tl)out.push(['i','Бугун яна <b>'+tl+'</b> та режа қолди']);
+  return out;
+}
+const alertHtml=()=>alerts().map(([c,t])=>`<div class="al ${c}">${t}</div>`).join('');
+
+/* ---------- views ---------- */
+let view='reja',sel=today();
+const TABS=[['reja','Режа',I.plan],['pul','Пул',I.money],['kam','Камайтириш',I.down],['hisob','Ҳисобот',I.rep]];
+async function render(){
+  const k=sel.slice(0,7),tk=today().slice(0,7);
+  try{await Promise.all([ensureMonth(k),ensureMonth(prevMon(k)),ensureMonth(tk),ensureMonth(prevMon(tk)),ensureMonth(shift(today(),-1).slice(0,7))])}
+  catch(e){$('#main').innerHTML='<div class="al r">Маълумотни юклаб бўлмади. Интернетни текшириб, саҳифани янгиланг.</div>';return}
+  const t=sel===today();
+  $('#dtitle').innerHTML=esc(human(sel))+'<small>'+(t?'Бугун':'<u id="tod">Бугунга қайтиш</u>')+'</small>';
+  $('#tod')&&($('#tod').onclick=()=>{sel=today();render()});
+  const dt=dayTx(sel),inc=sum(dt,'i'),exp=sum(dt,'e');
+  const pl=M(sel).plans.filter(p=>p.d===sel);
+  $('#stats').innerHTML=`<div><span>Кирим</span><b class="num">${short(inc)}</b></div><div><span>Чиқим</span><b class="num">${short(exp)}</b></div><div><span>Режа</span><b class="num">${pl.filter(p=>p.done).length}/${pl.length}</b></div>`;
+  $('#tabs').innerHTML=TABS.map(([id,n,ic])=>`<button data-v="${id}" class="${view===id?'on':''}">${ic}${n}</button>`).join('');
+  ({reja:vReja,pul:vPul,kam:vKam,hisob:vHisob})[view]();
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;render();scrollTo(0,0)}});
+$('#prev').onclick=()=>{sel=shift(sel,-1);render()};
+$('#next').onclick=()=>{sel=shift(sel,1);render()};
+$('#lockb').onclick=lock;
+
+function vReja(){
+  const pl=M(sel).plans.filter(p=>p.d===sel).sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99'));
+  const past=sel<today(),dn=pl.filter(p=>p.done).length,pc=pl.length?Math.round(dn/pl.length*100):0;
+  $('#main').innerHTML=(sel===today()?alertHtml():'')+`
+  <h2>Кунлик режа</h2>
+  ${pl.length?`<div class="kv"><span>Бажарилди: ${dn} / ${pl.length}</span><b>${pc}%</b></div><div class="meter"><i class="${pc<50&&past?'r':''}" style="width:${pc}%"></i></div>`:''}
+  <form class="add" id="pf" style="margin-top:12px"><input type="time" id="pt" aria-label="Вақт"><input id="px" placeholder="Нима қилиш керак?" aria-label="Режа" maxlength="200"><button class="btn">Қўшиш</button></form>
+  <div>${pl.map(p=>{const st2=p.done?'<span class="chip g">Бажарилди</span>':past?'<span class="chip r">Бажарилмади</span>':'<span class="chip n">Кутилмоқда</span>';
+    return `<div class="plan ${p.done?'done':''}"><button class="ck ${p.done?'on':''}" data-t="${p.id}" aria-label="Бажарилди">${p.done?I.check:''}</button><span class="ptime">${esc(p.tm||'—')}</span><span class="ptxt">${esc(p.x)}</span>${st2}${past&&!p.done?`<button class="chip a" data-mv="${p.id}">Бугунга</button>`:''}<button class="x" data-dp="${p.id}" aria-label="Ўчириш">${I.del}</button></div>`}).join('')||'<div class="empty">Бу кунга режа йўқ. Юқорида биринчи режани ёзинг.</div>'}</div>`;
+  $('#pf').onsubmit=e=>{e.preventDefault();const x=$('#px').value.trim();if(!x)return;M(sel).plans.push({id:nid(),d:sel,tm:$('#pt').value,x,done:false});saveM(sel);render();setTimeout(()=>$('#px')?.focus(),50)};
+  $('#main').onclick=e=>{const b=e.target.closest('button');if(!b)return;const arr=M(sel).plans;
+    if(b.dataset.t){const p=arr.find(q=>q.id===b.dataset.t);p.done=!p.done;saveM(sel);render()}
+    if(b.dataset.dp){const i=arr.findIndex(q=>q.id===b.dataset.dp),[p]=arr.splice(i,1);saveM(sel);render();toast('Режа ўчирилди',()=>{arr.push(p);saveM(sel);render()})}
+    if(b.dataset.mv){const i=arr.findIndex(q=>q.id===b.dataset.mv),[p]=arr.splice(i,1);saveM(sel);const t=today();M(t).plans.push({...p,id:nid(),d:t});saveM(t);render();toast('Режа бугунга ўтказилди')}};
+}
+
+function vPul(){
+  const dt=dayTx(sel),inc=sum(dt,'i'),exp=sum(dt,'e'),S=st.settings;
+  const lp=S.daily>0?Math.min(100,exp/S.daily*100):0;
+  $('#main').innerHTML=(sel===today()?alertHtml():'')+`
+  <h2>Кирим ва чиқим</h2>
+  <div class="card"><div class="kv"><span>Кун қолдиғи</span><b class="num" style="font-size:22px;color:${inc-exp<0?'var(--red)':'var(--gd)'}">${inc-exp<0?'−':''}${fmt(Math.abs(inc-exp))}</b></div>
+  ${S.daily>0?`<div class="meter"><i class="${lp>=100?'r':lp>=80?'a':''}" style="width:${lp}%"></i></div><div class="kv"><span>Кунлик лимит</span><b>${fmt(exp)} / ${fmt(S.daily)}</b></div>`:'<div class="note">Кунлик харажат лимитини «Ҳисобот» бўлимида белгиланг — ошса огоҳлантираман.</div>'}</div>
+  <div class="two"><button class="btn sec" data-add="i">+ Кирим</button><button class="btn" data-add="e">− Чиқим</button></div>
+  <div>${dt.slice().reverse().map(t=>{const c=cat(t.c);return `<div class="tx"><div class="grow">${esc(c.n)} ${c.r&&t.t==='e'?'<span class="chip a">камайтириш</span>':''}<small>${esc(t.n||'')}</small></div><span class="amt ${t.t==='i'?'p':''}">${t.t==='i'?'+':'−'}${fmt(t.a)}</span><button class="x" data-dx="${t.id}" aria-label="Ўчириш">${I.del}</button></div>`}).join('')||'<div class="empty">Бу кунда ёзув йўқ.</div>'}</div>`;
+  $('#main').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.add)txSheet(b.dataset.add);
+    if(b.dataset.dx){const arr=M(sel).tx,i=arr.findIndex(q=>q.id===b.dataset.dx),[t]=arr.splice(i,1);saveM(sel);render();toast('Ёзув ўчирилди',()=>{arr.push(t);saveM(sel);render()})}};
+}
+function txSheet(type){
+  const cs=st.settings.cats.filter(c=>c.t===type);let cid=cs[0]?.id;
+  sheet(`<h3>${type==='i'?'Кирим қўшиш':'Чиқим қўшиш'}</h3>
+  <label for="ta">Сумма (сўм)</label><input id="ta" class="big" inputmode="numeric" placeholder="0" autocomplete="off">
+  <label>Тоифа</label><div class="chips" id="tc">${cs.map(c=>`<button data-c="${c.id}" class="${c.id===cid?'on':''}">${esc(c.n)}${c.r?' ↓':''}</button>`).join('')}</div>
+  <label for="tn">Изоҳ (ихтиёрий)</label><input id="tn" maxlength="120" placeholder="Масалан: бозорлик">
+  <label for="td">Сана</label><input id="td" type="date" value="${sel}">
+  <div class="row" style="margin-top:18px"><button class="btn out grow" data-close>Бекор</button><button class="btn grow" id="ts">Сақлаш</button></div>`,()=>{
+    $('#ta').oninput=e=>{const v=num(e.target.value);e.target.value=v?v.toLocaleString('ru-RU'):''};
+    $('#tc').onclick=e=>{const b=e.target.closest('button');if(!b)return;cid=b.dataset.c;[...$('#tc').children].forEach(x=>x.classList.toggle('on',x===b))};
+    $('#ts').onclick=async()=>{const a=num($('#ta').value),d=$('#td').value||sel;if(!a){toast('Суммани киритинг');return}
+      await ensureMonth(d.slice(0,7));M(d).tx.push({id:nid(),d,t:type,a,c:cid,n:$('#tn').value.trim()});saveM(d);closeSheet();
+      const c=cat(cid);
+      if(type==='e'&&c.r&&c.l>0){const s=catSpent(d.slice(0,7),c.id),p=Math.round(s/c.l*100);toast(p>=100?`«${c.n}» лимитдан ошди! (${p}%)`:`«${c.n}» камайтириш рўйхатида: лимитнинг ${p}% ишлатилди`)}
+      else if(type==='e'&&st.settings.daily>0&&d===today()&&sum(dayTx(d),'e')>st.settings.daily)toast('Диққат: кунлик лимитдан ошдингиз');
+      else toast('Сақланди');render()}});
+}
+
+function vKam(){
+  const k=today().slice(0,7),pk=prevMon(k),S=st.settings;
+  const rc=S.cats.filter(c=>c.t==='e'&&c.r),oc=S.cats.filter(c=>c.t==='e'&&!c.r);
+  const now=new Date(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),dayN=now.getDate();
+  let saveTot=0,hasPrev=false;
+  const rows=rc.map(c=>{const s=catSpent(k,c.id),ps=catSpent(pk,c.id),p=c.l?s/c.l*100:0;if(ps>0){saveTot+=ps-s;hasPrev=true}
+    let chip;if(c.l&&s>c.l)chip='<span class="chip r">Камайтирилмади</span>';
+    else if(ps>0&&s<ps&&dayN>=dim-2)chip='<span class="chip g">Камайтирилди</span>';
+    else if(c.l&&p>=80)chip='<span class="chip a">Чегарага яқин</span>';
+    else if(ps>0&&s/dayN*dim<ps)chip='<span class="chip g">Камайиш йўлида</span>';
+    else if(ps>0)chip='<span class="chip a">Ўтган ойдан кўп кетяпти</span>';
+    else chip='<span class="chip n">Кузатилмоқда</span>';
+    return `<div class="card"><div class="row"><b class="grow">${esc(c.n)}</b>${chip}</div>
+    <div class="meter"><i class="${p>=100?'r':p>=80?'a':''}" style="width:${Math.min(100,p)}%"></i></div>
+    <div class="kv"><span>Бу ой</span><b>${fmt(s)}${c.l?' / '+fmt(c.l):''}</b></div>
+    <div class="kv"><span>Ўтган ой</span><b>${fmt(ps)}</b></div>
+    <div class="row" style="margin-top:10px"><button class="btn out grow" data-el="${c.id}">Лимитни ўзгартириш</button><button class="btn red" data-rm="${c.id}">Олиб ташлаш</button></div></div>`}).join('');
+  $('#main').innerHTML=`<h2>Камайтириш керак</h2><p class="sub">${monName(k)}. Лимит 80% га етса ва ошса огоҳлантираман; ой охирида ўтган ой билан солиштираман.</p>
+  ${rc.length?(hasPrev?`<div class="al ${saveTot>=0?'i':'r'}">Шу ойда бу тоифаларда ўтган ойга нисбатан <b>${fmt(Math.abs(saveTot))}</b> ${saveTot>=0?'кам':'кўп'} сарфланди</div>`:'')+rows:'<div class="empty">Ҳали камайтириладиган харажат белгиланмаган. Пастдан тоифани танланг ва ойлик лимит қўйинг.</div>'}
+  <h2>Тоифалар</h2>
+  ${oc.map(c=>`<div class="tx"><span class="grow">${esc(c.n)}<small>Бу ой: ${fmt(catSpent(k,c.id))} · ўтган ой: ${fmt(catSpent(pk,c.id))}</small></span><button class="chip a" data-mk="${c.id}" style="min-height:36px">Камайтириш керак</button></div>`).join('')}
+  <div class="row" style="margin-top:14px"><button class="btn sec grow" id="nc">+ Янги тоифа</button></div>`;
+  $('#main').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.mk||b.dataset.el,rm=b.dataset.rm;
+    if(rm){const c=cat(rm);c.r=false;save('settings');render();toast('«'+c.n+'» рўйхатдан олинди')}
+    if(id)limitSheet(cat(id));
+    if(b.id==='nc')catSheet()};
+}
+function limitSheet(c){
+  const ps=catSpent(prevMon(today().slice(0,7)),c.id),sug=Math.round(ps*.8/1000)*1000;
+  sheet(`<h3>${esc(c.n)}: ойлик лимит</h3><label for="lv">Бир ойда энг кўпи билан (сўм)</label><input id="lv" class="big" inputmode="numeric" value="${c.l?c.l.toLocaleString('ru-RU'):''}" placeholder="0">
+  ${ps?`<p class="note">Ўтган ой ${fmt(ps)} сарфланган. 20% камайтириш учун: <button class="chip g" id="sg">${fmt(sug)}</button></p>`:''}
+  <div class="row" style="margin-top:18px"><button class="btn out grow" data-close>Бекор</button><button class="btn grow" id="ls">Сақлаш</button></div>`,()=>{
+    $('#lv').oninput=e=>{const v=num(e.target.value);e.target.value=v?v.toLocaleString('ru-RU'):''};
+    $('#sg')&&($('#sg').onclick=()=>{$('#lv').value=sug.toLocaleString('ru-RU')});
+    $('#ls').onclick=()=>{const v=num($('#lv').value);if(!v){toast('Лимитни киритинг');return}c.l=v;c.r=true;save('settings');closeSheet();render();toast('Лимит сақланди')}});
+}
+function catSheet(){
+  let t='e';
+  sheet(`<h3>Янги тоифа</h3><label for="cn">Номи</label><input id="cn" maxlength="40" placeholder="Масалан: Такси">
+  <label>Тури</label><div class="chips" id="ct"><button data-t="e" class="on">Чиқим</button><button data-t="i">Кирим</button></div>
+  <div class="row" style="margin-top:18px"><button class="btn out grow" data-close>Бекор</button><button class="btn grow" id="cs">Қўшиш</button></div>`,()=>{
+    $('#ct').onclick=e=>{const b=e.target.closest('button');if(!b)return;t=b.dataset.t;[...$('#ct').children].forEach(x=>x.classList.toggle('on',x===b))};
+    $('#cs').onclick=()=>{const n=$('#cn').value.trim();if(!n)return;st.settings.cats.push({id:nid(),n,t,r:false,l:0});save('settings');closeSheet();render();toast('Тоифа қўшилди')}});
+}
+
+function vHisob(){
+  const k=sel.slice(0,7),tx=monTx(k),mi=sum(tx,'i'),me=sum(tx,'e'),S=st.settings,pk=prevMon(k),pme=sum(monTx(pk),'e');
+  const by={};tx.filter(t=>t.t==='e').forEach(t=>by[t.c]=(by[t.c]||0)+t.a);
+  const list=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=list[0]?.[1]||1;
+  const[y,m]=k.split('-').map(Number),dim=new Date(y,m,0).getDate(),days=[];
+  for(let i=1;i<=dim;i++){const d=k+'-'+pad2(i);days.push(tx.filter(t=>t.t==='e'&&t.d===d).reduce((s,x)=>s+x.a,0))}
+  const dmx=Math.max(...days,S.daily||0,1),pl=st.months[k].plans,pd=pl.filter(p=>p.done).length;
+  const missed=pl.filter(p=>!p.done&&p.d<today()).length;
+  $('#main').innerHTML=`<h2>${monName(k)}</h2>
+  <div class="card"><div class="kv"><span>Кирим</span><b style="color:var(--gd)">${fmt(mi)}</b></div><div class="kv"><span>Чиқим</span><b>${fmt(me)}</b></div>
+  <div class="kv" style="margin-top:6px;font-size:16px"><span>Қолдиқ</span><b style="color:${mi-me<0?'var(--red)':'var(--gd)'}">${mi-me<0?'−':''}${fmt(Math.abs(mi-me))}</b></div>
+  ${pme?`<p class="note">Ўтган ойга нисбатан чиқим: ${me<=pme?'↓ '+fmt(pme-me)+' кам':'↑ '+fmt(me-pme)+' кўп'}</p>`:''}</div>
+  <h3 style="margin:18px 0 6px">Кунлик харажат</h3>
+  <div class="bars">${days.map(v=>`<i class="${S.daily&&v>S.daily?'r':''}" style="height:${v/dmx*100}%" title="${fmt(v)}"></i>`).join('')}</div><div class="blab"><span>1</span><span>${Math.ceil(dim/2)}</span><span>${dim}</span></div>
+  ${S.daily?'<p class="note">Қизил устун — кунлик лимитдан ошган кун.</p>':''}
+  <h3 style="margin:18px 0 10px">Харажат тоифалари</h3>
+  ${list.map(([id,v])=>{const c=cat(id);return `<div class="crow"><div class="kv"><span>${esc(c.n)}${c.r?' <span class="chip a">камайтириш</span>':''}</span><b>${fmt(v)}</b></div><div class="meter"><i class="${c.r?'a':''}" style="width:${v/mx*100}%"></i></div></div>`}).join('')||'<div class="empty">Бу ойда харажат йўқ.</div>'}
+  <h3 style="margin:18px 0 6px">Режалар</h3>
+  <div class="card"><div class="kv"><span>Бажарилди</span><b>${pd} / ${pl.length}</b></div><div class="meter"><i style="width:${pl.length?pd/pl.length*100:0}%"></i></div><div class="kv"><span>Бажарилмай қолган</span><b style="color:${missed?'var(--red)':'inherit'}">${missed}</b></div></div>
+  <h2>Созламалар</h2>
+  <div class="card"><label for="dl" style="font-size:14px;color:var(--mut)">Кунлик харажат лимити (0 — ўчирилган)</label>
+  <div class="row" style="margin-top:6px"><input id="dl" inputmode="numeric" value="${S.daily?S.daily.toLocaleString('ru-RU'):''}" placeholder="Масалан: 150 000"><button class="btn" id="dls">Сақлаш</button></div></div>
+  <div class="card row"><span class="grow">PIN кодни алмаштириш</span><button class="btn out" id="cp">Алмаштириш</button></div>
+  <div class="card row"><span class="grow">Face ID билан кириш<small style="display:block;color:var(--mut);font-size:13px">${S.fid?'Ёқилган':'Ўчирилган'}</small></span><button class="btn ${S.fid?'red':''}" id="fid">${S.fid?'Ўчириш':'Ёқиш'}</button></div>
+  <div class="card"><div class="row"><span class="grow">Захира нусха</span><button class="btn out" id="bk">Сақлаш</button></div>
+  <p class="note">Барча маълумот битта файлга сақланади («Файлы» иловасига). Ҳафтада бир марта сақлаб қўйинг.</p>
+  <label class="btn sec" style="display:flex;align-items:center;justify-content:center;margin-top:10px">Захирадан тиклаш<input type="file" id="rs" accept=".json,application/json" class="hide"></label></div>
+  <p class="note">Маълумотлар фақат шу телефонда сақланади. Илова интернетсиз ҳам ишлайди.</p>`;
+  $('#fid').onclick=async()=>{if(S.fid){S.fid=null;save('settings');toast('Face ID ўчирилди');render();return}
+    if(!fidOk()){toast('Бу ерда Face ID ишламайди. Иловани экрандаги белгидан очинг');return}
+    try{await fidRegister();toast('Face ID ёқилди');render()}catch(e){toast('Face ID ёқилмади: '+(e.name||'хато'))}};
+  $('#rs').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.settings||!o.months)throw 0;
+    const keep={pin:S.pin,fid:S.fid};st.settings={...o.settings,...keep};save('settings');st.months={};
+    Object.entries(o.months).forEach(([k,v])=>{if(/^\d{4}-\d{2}$/.test(k)&&v&&Array.isArray(v.tx)&&Array.isArray(v.plans)){st.months[k]=v;save('m-'+k)}});
+    toast('Маълумотлар тикланди');render()}catch(x){toast('Файл нотўғри')}};r.readAsText(f)};
+  $('#dl').oninput=e=>{const v=num(e.target.value);e.target.value=v?v.toLocaleString('ru-RU'):''};
+  $('#dls').onclick=()=>{S.daily=num($('#dl').value);save('settings');toast('Кунлик лимит сақланди');render()};
+  $('#cp').onclick=()=>{$('#app').classList.add('hide');$('#lock').classList.remove('hide');$('#forgot').classList.add('hide');lmode='old';buf='';dots();lmsg(MSG.old)};
+  $('#bk').onclick=()=>{const all={settings:{...S,pin:undefined,fid:undefined},months:{}};
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(LS+'m-'))all.months[k.slice(LS.length+2)]=lsGet(k.slice(LS.length))}
+    const blob=new Blob([JSON.stringify(all)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='kundalik-'+today()+'.json';document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Захира файл тайёр')};
+}
+
+/* ---------- start ---------- */
+(async()=>{
+  const timer=setTimeout(()=>lmsg('Улаш секин… кутиб туринг'),6000);
+  await initStore();
+  try{st.settings=await readDoc('settings')}catch(e){clearTimeout(timer);lmsg('Маълумотни юклаб бўлмади. Интернетни текшириб, саҳифани янгиланг.');return}
+  clearTimeout(timer);
+  if(!st.settings){st.settings=DEF();save('settings')}
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(st.settings.pin){lmode='enter';lmsg(MSG.enter);showFid();if(st.settings.fid)setTimeout(fidUnlock,300)}else{lmode='set1';lmsg(MSG.set1);$('#forgot').classList.add('hide')}
+})();
+}
+</script>
+</body>
