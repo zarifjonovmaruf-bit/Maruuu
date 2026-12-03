@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Тил">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2350d8">
+<link rel="apple-touch-icon" href="til-icon.png">
+<link rel="manifest" href="til-manifest.json">
+<title>Тил — инглиз ва рус</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly tutor, clear and encouraging, never childish
+   IDEA: a pocket language course book — levels as chapters, lessons as pages, 4 skills per page
+   PICTURE: the live course itself — continue card, chapter list with skill dots, lesson steps
+   COLOUR and TYPE: white ground; English = cobalt, Russian = crimson; Manrope headings, Inter text
+   LAYOUT: phone column ≤680px, coloured top band, step chips, bottom tab bar with safe areas */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0f17);--ink:light-dark(#0e1220,#e9ecf5);--mut:light-dark(#5b6170,#a2a9bb);--line:light-dark(#e3e6ee,#232a3b);--card:light-dark(#f5f7fb,#141a28);--ok:light-dark(#0b8a4b,#45d08a);--okbg:light-dark(#e6f7ee,#0f2d1f);--bad:light-dark(#c42b2b,#ff8a8a);--badbg:light-dark(#fdeaea,#3a1616);--a:#2350d8;--a2:light-dark(#e9eefc,#16224a);--at:light-dark(#1b3fae,#9db4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.ru{--a:#c3283a;--a2:light-dark(#fcebed,#3a1419);--at:light-dark(#a01f2f,#ff9aa6)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.m{font-family:Manrope,Inter,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.hide{display:none!important}
+#wrap{max-width:680px;margin:0 auto;min-height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
+header{background:var(--a);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 16px;position:sticky;top:0;z-index:5}
+.hr{display:flex;align-items:center;gap:10px}
+.hr h1{flex:1;margin:0;font-size:22px;line-height:1.15}
+.hr small{display:block;font:500 13px Inter,sans-serif;opacity:.88}
+.seg{display:flex;background:rgba(255,255,255,.18);border-radius:12px;padding:3px}
+.seg button{min-height:38px;padding:0 14px;border-radius:9px;color:#fff;font-weight:600;font-size:15px}
+.seg button.on{background:#fff;color:var(--a)}
+.ib{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;flex:none}
+.ib svg{width:22px;height:22px}
+.steps{display:flex;gap:6px;overflow-x:auto;margin:12px -16px -4px;padding:0 16px 4px;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.steps button{flex:none;min-height:38px;padding:0 13px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+.steps button.on{background:#fff;color:var(--a)}
+main{padding:16px}
+h2{font-size:22px;line-height:1.15;margin:20px 0 10px}h2:first-child{margin-top:2px}
+h3{font-size:18px;margin:18px 0 8px}
+.sub{color:var(--mut);font-size:14.5px;margin:-4px 0 12px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px}
+.hero{background:var(--a2);border-radius:20px;padding:18px;margin-bottom:6px}
+.hero b{font:800 24px/1.15 Manrope,sans-serif;display:block;margin:2px 0 4px;color:var(--at)}
+.btn{min-height:48px;padding:0 18px;border-radius:13px;background:var(--a);color:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.sec{background:var(--a2);color:var(--at)}.btn.out{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.btn.full{width:100%}
+.btn svg{width:20px;height:20px}
+.lvh{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 8px}
+.lvh h2{margin:0}
+.lvh span{color:var(--mut);font-size:14px}
+.ls{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 4px;border-bottom:1px solid var(--line);min-height:62px}
+.nb{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 15px Manrope,sans-serif;background:var(--card);color:var(--mut);border:1.5px solid var(--line)}
+.nb.done{background:var(--ok);border-color:var(--ok);color:#fff}.nb.cur{background:var(--a);border-color:var(--a);color:#fff}
+.nb svg{width:20px;height:20px}
+.lt{flex:1}.lt small{display:block;color:var(--mut);font-size:13px}
+.dots{display:flex;gap:4px;margin-top:4px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ok)}
+.sc{font:700 14px Manrope,sans-serif;color:var(--ok);white-space:nowrap}
+.w{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.w .t{flex:1}.w b{font:700 19px Manrope,sans-serif;display:block;overflow-wrap:anywhere}.w span{color:var(--mut);font-size:15px}
+.spk{width:46px;height:46px;border-radius:50%;background:var(--a2);color:var(--at);display:grid;place-items:center;flex:none}
+.spk svg{width:22px;height:22px}.spk.big{width:64px;height:64px}.spk.big svg{width:30px;height:30px}
+.spk.rec{background:var(--bad);color:#fff;animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.6}}
+.sen{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:12px;margin-bottom:6px;font-size:17.5px;line-height:1.5}
+.sen.on{background:var(--a2)}
+.sen small{display:block;color:var(--mut);font-size:14.5px;margin-top:3px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grow{flex:1}
+.q{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+.q p{margin:0 0 10px;font-weight:600}
+.q .big{font:800 26px/1.2 Manrope,sans-serif;margin:4px 0 12px;overflow-wrap:anywhere}
+.op{display:block;width:100%;text-align:left;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);margin-top:8px;font-size:16px}
+.op.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:600}.op.bad{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+input[type=text]{width:100%;min-height:48px;font-size:17px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+input[type=text]:focus{border-color:var(--a);outline:none}
+.res{margin-top:8px;font-size:15px;font-weight:600}.res.ok{color:var(--ok)}.res.bad{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:42px;padding:0 13px;border-radius:11px;background:var(--bg);border:1.5px solid var(--line);font-size:16px}
+.ans{min-height:58px;border:2px dashed var(--line);border-radius:12px;padding:7px;margin-bottom:10px}
+.ans button{background:var(--a2);border-color:transparent;color:var(--at);font-weight:600}
+.rule{background:var(--a2);border-radius:16px;padding:16px;font-size:17px;line-height:1.6}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:15px}.kv b{white-space:nowrap}
+.flt{display:flex;gap:6px;overflow-x:auto;margin:10px 0;scrollbar-width:none}
+.flt button{flex:none;min-height:38px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);font-size:14px;font-weight:600}
+.flt button.on{background:var(--a);border-color:var(--a);color:#fff}
+.lvc{font:700 12px Manrope,sans-serif;padding:2px 7px;border-radius:6px;background:var(--a2);color:var(--at)}
+.foot{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 70px);padding:10px 0 4px;background:linear-gradient(transparent,var(--bg) 30%)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav div{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--mut)}
+nav button svg{width:24px;height:24px}nav button.on{color:var(--at)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 78px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;z-index:30;max-width:calc(100% - 24px);width:max-content;font-size:15px}
+.note{font-size:13.5px;color:var(--mut)}
+.big-score{font:800 52px/1 Manrope,sans-serif;margin:6px 0}
+@media(prefers-reduced-motion:reduce){.spk.rec{animation:none}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header id="hdr"></header>
+  <main id="main"></main>
+</div>
+<nav><div id="tabs"></div></nav>
+<div id="toast" class="hide"></div>
+<script>
+const LV=["A1","A2","B1","B2","C1"];
+const LVN={A1:"Бошланғич",A2:"Элементар",B1:"Ўрта",B2:"Ўртадан юқори",C1:"Юқори"};
+const L=[
+{t:"Танишув",uz:["Салом! Менинг исмим Азиз.","Мен Тошкентданман.","Тошкент — катта ва чиройли шаҳар.","Мен талабаман.","Менинг дугонам Анна — ўқитувчи.","У Лондондан."],q:[["Азиз ким?","Талаба","Ўқитувчи","Шифокор"],["Анна қаердан?","Лондондан","Тошкентдан","Москвадан"]]},
+{t:"Оила",uz:["Бу менинг оилам.","Отам — шифокор.","Онам мактабда ишлайди.","Менинг акам ва иккита опам бор.","Биз катта уйда яшаймиз.","Мен оиламни жуда яхши кўраман."],q:[["Отаси ким бўлиб ишлайди?","Шифокор","Ўқитувчи","Ҳайдовчи"],["Нечта опаси бор?","Иккита","Битта","Учта"]]},
+{t:"Кун тартиби",uz:["Мен ҳар куни эрта тураман.","Соат еттида нонушта қиламан.","Кейин ишга автобусда бораман.","Мен тўққиздан бешгача ишлайман.","Кечқурун китоб ўқийман.","Соат ўн бирда ухлагани ётаман."],q:[["Нонуштани соат нечада қилади?","Еттида","Тўққизда","Ўн бирда"],["Ишга нима билан боради?","Автобусда","Пиёда","Машинада"]]},
+{t:"Бозорда",uz:["Якшанба куни бозорга бораман.","Нон, олма ва сут сотиб оламан.","— Олмалар қанча туради? — деб сўрайман.","— Ўн минг сўм, — деб жавоб беради сотувчи.","Олмалар арзон ва жуда ширин.","Яна сув сотиб олиб, уйга кетаман."],q:[["Бозорга қачон боради?","Якшанбада","Душанбада","Жумада"],["Олмалар қандай?","Арзон ва ширин","Қиммат","Нордон"]]},
+{t:"Ўтган ҳафта",uz:["Ўтган ҳафта Самарқандга, бувимникига бордим.","У ерга поездда бордим.","Бувим мен учун палов пиширди.","Кечқурун бирга торт пиширдик.","Кўп суҳбатлашдик ва кулдик.","Мен жуда бахтли эдим."],q:[["Бувиси қаерда яшайди?","Самарқандда","Бухорода","Тошкентда"],["У ерга нима билан борди?","Поездда","Самолётда","Автобусда"]]},
+{t:"Об-ҳаво ва фасллар",uz:["Ўзбекистонда ёзда жуда иссиқ бўлади.","Баъзан қирқ даража бўлади.","Қишда совуқ, баъзан қор ёғади.","Менинг севимли фаслим — баҳор.","Баҳорда тез-тез ёмғир ёғади, шунинг учун соябон оламан.","Атрофдаги ҳамма нарса яшил ва чиройли."],q:[["Унинг севимли фасли қайси?","Баҳор","Ёз","Қиш"],["Баҳорда ўзи билан нима олади?","Соябон","Куртка","Кўзойнак"]]},
+{t:"Шаҳарда йўл сўраш",uz:["— Кечирасиз, банк қаерда?","— Тўғрига юринг ва касалхона олдида чапга бурилинг.","Банк боғнинг ёнида.","— Раҳмат! Узоқми?","— Йўқ, пиёда атиги беш дақиқа.","Вокзал ўнг томонда, банкнинг ёнида."],q:[["Касалхона олдида қаёққа бурилиш керак?","Чапга","Ўнгга","Орқага"],["Банкгача пиёда неча дақиқа?","Беш","Ўн","Йигирма"]]},
+{t:"Режалар",uz:["Шу дам олиш кунлари тоғга бораман.","Акам ва иккита дўстим билан бораман.","Биз сайр қиламиз ва суратга оламиз.","Ёзда денгиз бўйида таътил ўтказишни режалаштиряпман.","Ота-онамни ҳам таклиф қиламан.","Бу ажойиб саёҳат бўлади!"],q:[["Дам олиш кунлари қаерга боради?","Тоғга","Денгизга","Бозорга"],["Ёзда кимни таклиф қилади?","Ота-онасини","Ўқитувчисини","Қўшнисини"]]},
+{t:"Иш ва касб",uz:["Ўтган ойда Дилноза IT компанияга резюме юборди.","Суҳбатдан олдин у жуда ҳаяжонланди.","Менежер унинг тажрибаси ва кўникмалари ҳақида сўради.","У уч йил дизайнер бўлиб ишлаганини айтди.","Бир ҳафтадан кейин унга яхши хабар билан қўнғироқ қилишди.","Энди унинг маоши юқорироқ ва ҳамкасблари иноқ."],q:[["Дилноза қаерга резюме юборди?","IT компанияга","Банкка","Мактабга"],["У неча йил дизайнер бўлиб ишлаган?","Уч йил","Бир йил","Беш йил"]]},
+{t:"Соғлиқ",uz:["Бутун бир ҳафта Бобурнинг боши қаттиқ оғриди.","У шифокор қабулига ёзилди.","Шифокор сабаби стресс ва уйқу етишмаслиги эканини айтди.","«Сиз саккиз соат ухлашингиз ва ҳар куни бадантарбия қилишингиз керак», — деб маслаҳат берди у.","У дори ҳам ёзиб берди, лекин фақат бир неча кунга.","Бобур унинг маслаҳатига амал қилди ва тез орада ўзини анча яхши ҳис қилди."],q:[["Бош оғриғининг сабаби нима эди?","Стресс ва кам уйқу","Шамоллаш","Овқат"],["Шифокор нима маслаҳат берди?","Саккиз соат ухлаш ва машқ қилиш","Кўпроқ ишлаш","Кофе ичиш"]]},
+{t:"Технология",uz:["Кўп одамлар смартфонини кунига эллик мартадан кўп текширади.","Телефон жуда фойдали: хабар юборамиз, янгилик ўқиймиз, китоб юклаб оламиз.","Аммо кўпчилигимиз ижтимоий тармоқларда соатлаб вақт сарфлаймиз.","Дўстим Жасур бу одатни ўзгартиришга қарор қилди.","У хабарномаларни ўчирди, кечаси эса телефонни бошқа хонада қолдирди.","Энди у яхшироқ ухлайди ва спорт учун кўпроқ вақти бор."],q:[["Жасур нимани ўчирди?","Хабарномаларни","Телефонни бутунлай","Интернетни"],["Энди у нимага кўпроқ вақт топади?","Спортга","Ўйинларга","Телевизорга"]]},
+{t:"Чет элга саёҳат",uz:["Ўтган йили биринчи марта чет элга бордим.","Аэропортда рейсим уч соатга кечиктирилди.","Ниҳоят Истанбулга қўнганимизда, юким йўқ эди!","Авиакомпания уни эртаси куни топиб, меҳмонхонага олиб келди.","Муаммоларга қарамай, бу шаҳарнинг маданияти ва таомлари менга жуда ёқди.","Бу унутилмас саёҳат бўлди."],q:[["Рейс неча соатга кечикди?","Уч соат","Бир соат","Беш соат"],["Юк қачон топилди?","Эртаси куни","Ўша куниёқ","Бир ҳафтадан кейин"]]},
+{t:"Таълим",uz:["Чет элда ўқиш учун стипендия олиш Мадинанинг кўпдан бери орзуси эди.","Бунга эришиш учун у инглиз тилини яхшилаши ва кучли иншо ёзиши керак эди.","У ҳар кеча шуғулланди, ҳатто мотивацияси етишмаганда ҳам.","Муддат тугашига икки кун қолганда у ниҳоят ариза топширди.","Уч ойдан кейин у ҳаётини ўзгартирган хат олди.","Ҳозир у Германияда экология соҳасида тадқиқот олиб боряпти."],q:[["Мадина нимани яхшилаши керак эди?","Инглиз тилини","Математикани","Ҳайдашни"],["Ҳозир у қаерда тадқиқот қиляпти?","Германияда","Англияда","Туркияда"]]},
+{t:"Атроф-муҳит",uz:["Ҳавонинг ифлосланиши кўплаб йирик шаҳарларда жиддий муаммога айланди.","Мутахассислар фикрича, чиқиндиларни камайтирмасак, иқлим ўзгаришда давом этади.","Баъзи оилалар пластик ва қоғозни қайта ишлашга топшира бошлади.","Бошқалар машина ўрнига пиёда ёки велосипедда юришни афзал кўради.","Кичик ўзгаришлар аҳамиятсиз туюлади, лекин биргаликда улар кўп нарсани ўзгартиради.","Атроф-муҳитни ҳимоя қилиш — ҳар биримизнинг масъулиятимиз."],q:[["Баъзи оилалар нимани қайта ишлашга топширмоқда?","Пластик ва қоғозни","Темирни","Ойнани"],["Машина ўрнига нима қилишади?","Пиёда ёки велосипедда юришади","Метрода юришади","Таксида юришади"]]},
+{t:"Пул ва бюджет",uz:["Агар эртароқ пул йиға бошлаганимда, ҳозир машинам бўларди.","Биринчи маошимни олганимда амаким менга шундай деди.","У ҳар бир харажатни ёзиб боришни ва ойлик бюджет тузишни маслаҳат берди.","«Қурбинг етмайдиган нарса учун ҳеч қачон кредит олма», — деб қўшимча қилди у.","Унинг маслаҳатига амал қилиб, энди даромадимнинг йигирма фоизини йиғаман.","Келаси йили жамғармамнинг бир қисмини сармояга киритишни режалаштиряпман."],q:[["Амакиси нимани ёзиб боришни маслаҳат берди?","Ҳар бир харажатни","Фақат даромадни","Ҳеч нарсани"],["Энди у даромадининг неча фоизини йиғади?","Йигирма","Ўн","Эллик"]]},
+{t:"Шаҳар ва қишлоқ",uz:["Тобора кўпроқ ёшлар қишлоқлардан йирик шаҳарларга кўчмоқда.","Шаҳарлар кўпроқ имконият беради, лекин у ердаги ҳаёт асабий бўлиши мумкин.","Ижара қиммат, кўчалар гавжум, ишга бориш эса соатлаб вақт олади.","Қишлоқ эса, аксинча, тинч ва қўшнилар бир-бирини танийди.","Сўнгги пайтларда масофавий иш туфайли баъзилар қишлоққа қайтмоқда.","Турмуш тарзини танлаш сиз учун нима муҳимроқ эканига боғлиқ."],q:[["Баъзилар нима туфайли қишлоққа қайтмоқда?","Масофавий иш","Арзон машина","Янги мактаб"],["Шаҳарда нима қиммат?","Ижара","Нон","Сув"]]},
+{t:"Сунъий интеллект",uz:["Сунъий интеллект бутун соҳаларни мисли кўрилмаган тезликда ўзгартирмоқда.","Илгари кунлар кетадиган вазифалар энди дақиқаларда бажарилиб, бизнесни анча самарали қилмоқда.","Шунга қарамай, кўпчилик машиналар ишчи кучининг катта қисмини алмаштириши мумкинлигидан хавотирда.","Бошқалар саноат инқилобидан кейингидек янги касблар пайдо бўлишини таъкидлайди.","Шахсий ҳаёт ва алгоритмларга қанчалик таянишимиз кераклиги ҳақида ахлоқий саволлар ҳам туғилади.","Натижа қандай бўлмасин, ўзгаришларга мослашиш зарурий кўникмага айланади."],q:[["Кўпчиликнинг хавотири нимада?","Машиналар ишчиларнинг ўрнини олишида","Нархлар ошишида","Об-ҳавода"],["Қайси кўникма зарурий бўлиши айтилган?","Ўзгаришларга мослашиш","Тез ёзиш","Ҳисоблаш"]]},
+{t:"Маданият ва анъаналар",uz:["Ўзбекистон ўзининг меҳмондўстлиги ва бой маданий мероси билан машҳур.","Кулолчилик ва ипак тўқиш каби қадимий ҳунарлар авлоддан-авлодга ўтиб келмоқда.","Аммо глобаллашув синов туғдирмоқда: ёшлар тобора кўпроқ халқаро трендларга қизиқмоқда.","Баъзилар анъаналар йўқолиб кетишга маҳкум деб ҳисоблайди, бошқалар эса улар замонавий ҳаёт билан бирга яшай олишига ишонади.","Кўплаб усталар энди маҳсулотларини онлайн сотиб, бутун дунёдан харидор топмоқда.","Афтидан, анъаналарни сақлаш — ўзгаришларга қаршилик қилиш эмас, балки улар ичида ўз ўзлигини топишдир."],q:[["Усталар маҳсулотини қандай сотмоқда?","Онлайн","Фақат бозорда","Умуман сотмайди"],["Глобаллашув қандай синов туғдирмоқда?","Ёшлар халқаро трендларга қизиқмоқда","Нархлар ошмоқда","Иқлим ўзгармоқда"]]},
+{t:"Муваффақият психологияси",uz:["Психологлар муваффақиятни аслида нима белгилаши ҳақида анчадан бери баҳслашади.","Истеъдод, шубҳасиз, роль ўйнайди, лекин тадқиқотлар қатъият муҳимроқ эканини кўрсатади.","Ўсишга йўналган фикрлашли одамлар муваффақиятсизликни ҳукм эмас, балки фикр-мулоҳаза деб қабул қилади.","Қийинчиликка дуч келганда, улар хатоларни таҳлил қилиб, яна уриниб кўради.","Бардошлилик туғма берилмайди: уни машқ орқали ривожлантириш мумкин.","Агар кўпроқ одамлар буни тушунганида, камроқ одам мақсадидан бунчалик эрта воз кечарди."],q:[["Тадқиқотларга кўра нима истеъдоддан муҳимроқ?","Қатъият","Пул","Омад"],["Бардошлилик ҳақида нима дейилган?","Машқ орқали ривожлантирса бўлади","Фақат туғма бўлади","Кераги йўқ"]]},
+{t:"Медиа ва ахборот",uz:["Рақамли даврда ахборот ҳар қачонгидан ҳам тезроқ тарқалмоқда.","Афсуски, нотўғри ахборот ҳам шундай тарқалади ва кўпинча шов-шувли сарлавҳалар ортига яширинади.","Ёлғон янгиликлар нафақат ўқувчиларни чалғитади, балки жамиятдаги бўлинишни ҳам кучайтиради.","Мақолани улашишдан олдин манба ишончлими-йўқми, текшириб кўриш керак.","Бир нечта нашрни солиштириш тарафкашликни аниқлашга ёрдам беради.","Охир-оқибат, танқидий фикрлаш — манипуляцияга қарши энг яхши ҳимоямиз."],q:[["Мақолани улашишдан олдин нимани текшириш керак?","Манба ишончлими","Сарлавҳа узунлигини","Расмни"],["Манипуляцияга қарши энг яхши ҳимоя нима?","Танқидий фикрлаш","Кўп телевизор кўриш","Ҳеч нарса ўқимаслик"]]}
+];
+const C={
+en:{name:"English",flag:"EN",code:"en-US",
+g:["«to be» феъли: I am, you are, he/she is. Ўзбек тилидан фарқли, бу феъл тушиб қолмайди: I am a student — Мен талабаман.",
+"have / has — «...да бор»: I have a brother (менинг акам бор). He / she учун has: She has a sister.",
+"Present Simple — ҳар кунги, одатий ишлар: I work. He / she / it билан феълга -s қўшилади: She works.",
+"How much? — нарх ва саналмайдиган нарсалар учун (How much is it?). How many? — саналадиганлар учун (How many apples?).",
+"Past Simple — ўтган замон. Тўғри феълларга -ed қўшилади (visit → visited), нотўғриларини ёдлаш керак (go → went, eat → ate).",
+"Об-ҳаво ҳақида гапда it ишлатилади: It is cold. It rains. It snows.",
+"Буйруқ гап феълнинг ўзи билан бошланади: Go straight. Turn left. Ҳурмат учун please қўшилади.",
+"be going to — олдиндан тузилган режа: I am going to visit. will — шу заҳоти қилинган қарор ёки башорат: I will invite.",
+"Past Perfect (had + III шакл) — ўтмишдаги бошқа воқеадан олдин бўлган иш: She had worked as a designer.",
+"should — маслаҳат: You should sleep more (кўпроқ ухлашингиз керак). Инкори: shouldn't.",
+"many — саналадиганлар билан (many people), much — саналмайдиганлар билан (much time). Darak гапда кўпинча a lot of.",
+"Мажҳул нисбат (Passive): be + III шакл. My flight was delayed — рейсим кечиктирилди (ким кечиктиргани муҳим эмас).",
+"had to — ўтмишдаги мажбурият: She had to improve her English (яхшилаши керак эди).",
+"First conditional — реал шарт: If + Present Simple, will + феъл. If we don't reduce waste, the climate will change.",
+"Mixed conditional: If I had started (ўтмишда)..., I would already have (ҳозир)... — амалга ошмаган шарт ва унинг ҳозирги натижаси.",
+"Present Perfect (have/has + III шакл) — ўтмишда бўлиб, ҳозирга алоқаси бор иш: Some people have returned.",
+"Nevertheless (шунга қарамай), whatever (нима бўлмасин) — расмий нутқда мураккаб боғловчилар.",
+"Present Perfect Passive: have been + III шакл. Crafts have been passed down — ҳунарлар ўтиб келган.",
+"Инверсия: Had more people understood... = If more people had understood... (расмий услуб).",
+"Not only do..., but also... — кучайтирувчи инверсия: Not only do false stories mislead, but they also..."],
+w:[[["hello","салом"],["name","исм"],["friend","дўст"],["teacher","ўқитувчи"],["student","талаба"],["city","шаҳар"],["big","катта"],["beautiful","чиройли"]],
+[["family","оила"],["mother","она"],["father","ота"],["brother","ака / ука"],["sister","опа / сингил"],["doctor","шифокор"],["school","мактаб"],["house","уй"]],
+[["get up","(уйқудан) турмоқ"],["early","эрта"],["breakfast","нонушта"],["work","иш, ишламоқ"],["bus","автобус"],["evening","кечқурун"],["read","ўқимоқ"],["every day","ҳар куни"]],
+[["market","бозор"],["buy","сотиб олмоқ"],["bread","нон"],["apple","олма"],["milk","сут"],["how much","қанча"],["cheap","арзон"],["sweet","ширин"]],
+[["last week","ўтган ҳафта"],["grandmother","буви"],["train","поезд"],["cook","пиширмоқ"],["cake","торт"],["together","бирга"],["talk","гаплашмоқ"],["happy","бахтли"]],
+[["weather","об-ҳаво"],["hot","иссиқ"],["cold","совуқ"],["summer","ёз"],["winter","қиш"],["spring","баҳор"],["rain","ёмғир"],["umbrella","соябон"]],
+[["excuse me","кечирасиз"],["where","қаерда"],["straight","тўғрига"],["left","чап"],["right","ўнг"],["hospital","касалхона"],["far","узоқ"],["station","вокзал"]],
+[["weekend","дам олиш кунлари"],["mountains","тоғлар"],["plan","режалаштирмоқ"],["holiday","таътил"],["sea","денгиз"],["invite","таклиф қилмоқ"],["take photos","суратга олмоқ"],["trip","саёҳат"]],
+[["CV","резюме"],["interview","(ишга қабул) суҳбат"],["nervous","ҳаяжонли"],["experience","тажриба"],["skill","кўникма"],["salary","маош"],["colleague","ҳамкасб"],["company","компания"]],
+[["headache","бош оғриғи"],["appointment","қабулга ёзилиш"],["reason","сабаб"],["sleep","уйқу, ухламоқ"],["advice","маслаҳат"],["should","керак (маслаҳат)"],["exercise","жисмоний машқ"],["medicine","дори"]],
+[["smartphone","смартфон"],["useful","фойдали"],["message","хабар"],["download","юклаб олмоқ"],["waste time","вақтни бекор сарфламоқ"],["habit","одат"],["decide","қарор қилмоқ"],["notification","хабарнома"]],
+[["abroad","чет элда, чет элга"],["airport","аэропорт"],["flight","рейс, парвоз"],["delay","кечиктирмоқ"],["luggage","юк"],["despite","...га қарамай"],["culture","маданият"],["unforgettable","унутилмас"]],
+[["scholarship","стипендия"],["dream","орзу"],["achieve","эришмоқ"],["improve","яхшиламоқ"],["essay","иншо"],["deadline","муддат"],["application","ариза"],["research","тадқиқот"]],
+[["pollution","ифлосланиш"],["serious","жиддий"],["reduce","камайтирмоқ"],["waste","чиқинди"],["climate","иқлим"],["recycle","қайта ишламоқ"],["prefer","афзал кўрмоқ"],["environment","атроф-муҳит"]],
+[["save","тежамоқ, йиғмоқ"],["salary","маош"],["expense","харажат"],["budget","бюджет"],["loan","кредит, қарз"],["afford","қурби етмоқ"],["income","даромад"],["invest","сармоя киритмоқ"]],
+[["village","қишлоқ"],["opportunity","имконият"],["stressful","асабий"],["rent","ижара ҳақи"],["crowded","гавжум"],["peaceful","тинч"],["neighbour","қўшни"],["remote work","масофавий иш"]],
+[["unprecedented","мисли кўрилмаган"],["efficient","самарали"],["nevertheless","шунга қарамай"],["replace","алмаштирмоқ"],["workforce","ишчи кучи"],["emerge","пайдо бўлмоқ"],["ethical","ахлоқий"],["rely on","таянмоқ"]],
+[["renowned","машҳур"],["hospitality","меҳмондўстлик"],["heritage","мерос"],["craft","ҳунар"],["generation","авлод"],["challenge","синов, муаммо"],["coexist","бирга мавжуд бўлмоқ"],["identity","ўзлик"]],
+[["determine","белгиламоқ"],["talent","истеъдод"],["persistence","қатъият"],["failure","муваффақиятсизлик"],["setback","тўсиқ, қийинчилик"],["mistake","хато"],["resilience","бардошлилик"],["give up","воз кечмоқ"]],
+[["spread","тарқалмоқ"],["misinformation","нотўғри ахборот"],["headline","сарлавҳа"],["mislead","чалғитмоқ"],["reliable","ишончли"],["source","манба"],["bias","тарафкашлик"],["critical thinking","танқидий фикрлаш"]]],
+s:[["Hello! My name is Aziz.","I am from Tashkent.","Tashkent is a big and beautiful city.","I am a student.","My friend Anna is a teacher.","She is from London."],
+["This is my family.","My father is a doctor.","My mother works at a school.","I have a brother and two sisters.","We live in a big house.","I love my family very much."],
+["I get up early every day.","I have breakfast at seven o'clock.","Then I go to work by bus.","I work from nine to five.","In the evening I read a book.","I go to bed at eleven o'clock."],
+["On Sunday I go to the market.","I buy bread, apples and milk.","'How much are the apples?' I ask.","'Ten thousand sum,' the seller answers.","The apples are cheap and very sweet.","I also buy water and go home."],
+["Last week I visited my grandmother in Samarkand.","I travelled there by train.","My grandmother cooked plov for me.","In the evening we baked a cake together.","We talked and laughed a lot.","I was very happy."],
+["In Uzbekistan it is very hot in summer.","Sometimes it is forty degrees.","In winter it is cold, and sometimes it snows.","My favourite season is spring.","It often rains in spring, so I take an umbrella.","Everything around is green and beautiful."],
+["Excuse me, where is the bank?","Go straight and turn left at the hospital.","The bank is next to the park.","Thank you! Is it far?","No, it's only five minutes on foot.","The station is on the right, next to the bank."],
+["This weekend I am going to go to the mountains.","I will go with my brother and two friends.","We are going to walk and take photos.","In summer I plan to have a holiday by the sea.","I will invite my parents too.","It will be a great trip!"],
+["Last month Dilnoza sent her CV to an IT company.","She was very nervous before the interview.","The manager asked about her experience and skills.","She explained that she had worked as a designer for three years.","A week later, they called her with good news.","Now she has a higher salary and friendly colleagues."],
+["For a whole week Bobur had a terrible headache.","He made an appointment with a doctor.","The doctor said the reason was stress and lack of sleep.","'You should sleep eight hours and exercise every day,' she advised.","She also prescribed some medicine, but only for a few days.","Bobur followed her advice and soon felt much better."],
+["Many people check their smartphones more than fifty times a day.","Phones are very useful: we send messages, read news and download books.","However, many of us waste hours on social media.","My friend Jasur decided to change this habit.","He turned off notifications and left his phone in another room at night.","Now he sleeps better and has more time for sport."],
+["Last year I went abroad for the first time.","At the airport my flight was delayed for three hours.","When we finally landed in Istanbul, my luggage was missing!","The airline found it the next day and brought it to my hotel.","Despite the problems, I loved the city's culture and food.","It was an unforgettable trip."],
+["Getting a scholarship to study abroad had been Madina's dream for years.","To achieve it, she had to improve her English and write a strong essay.","She studied every evening, even when her motivation was low.","Two days before the deadline, she finally submitted her application.","Three months later she received a letter that changed her life.","Now she is doing research in environmental science in Germany."],
+["Air pollution has become a serious problem in many big cities.","Experts believe that if we don't reduce waste, the climate will continue to change.","Some families have already started to recycle plastic and paper.","Others prefer to walk or cycle instead of driving.","Small changes may seem unimportant, but together they make a big difference.","Protecting the environment is everyone's responsibility."],
+["If I had started saving earlier, I would already have a car.","That's what my uncle told me when I got my first salary.","He advised me to write down every expense and make a monthly budget.","'Never take a loan for things you can't afford,' he added.","Following his advice, I now save twenty percent of my income.","Next year I'm planning to invest part of my savings."],
+["More and more young people are moving from villages to big cities.","Cities offer more opportunities, but life there can be stressful.","Rent is expensive, streets are crowded, and the commute takes hours.","The countryside, in contrast, is peaceful, and neighbours know each other.","Recently, thanks to remote work, some people have returned to villages.","Choosing a lifestyle depends on what matters most to you."],
+["Artificial intelligence is transforming entire industries at an unprecedented pace.","Tasks that once took days can now be completed in minutes, making businesses far more efficient.","Nevertheless, many people are concerned that machines might replace a large part of the workforce.","Others argue that new professions will emerge, just as they did after the industrial revolution.","There are also ethical questions about privacy and how much we should rely on algorithms.","Whatever the outcome, the ability to adapt to change will become an essential skill."],
+["Uzbekistan is renowned for its hospitality and rich cultural heritage.","Ancient crafts such as ceramics and silk weaving have been passed down from generation to generation.","Yet globalisation poses a challenge: young people are increasingly drawn to international trends.","Some believe traditions are bound to disappear, while others are sure they can coexist with modern life.","Many artisans now sell their work online, finding customers all over the world.","It seems that preserving traditions is not about resisting change, but about finding one's identity within it."],
+["Psychologists have long debated what truly determines success.","Talent certainly plays a role, but research shows that persistence matters more.","People with a growth mindset see failure not as a verdict, but as feedback.","When faced with a setback, they analyse their mistakes and try again.","Resilience is not something we are born with; it can be developed through practice.","Had more people understood this, fewer would give up on their goals so early."],
+["In the digital age, information spreads faster than ever before.","Unfortunately, so does misinformation, which often hides behind sensational headlines.","Not only do false stories mislead readers, but they also deepen divisions in society.","Before sharing an article, it is worth checking whether the source is reliable.","Comparing several outlets helps to reveal possible bias.","Ultimately, critical thinking is our best defence against manipulation."]]},
+ru:{name:"Русский",flag:"RU",code:"ru-RU",
+g:["Ҳозирги замонда «быть» (бўлмоқ) феъли тушиб қолади: Я студент — Мен талабаман. Ёзувда ўрнига тире қўйилади: Ташкент — город.",
+"У меня есть — «менда бор»: У меня есть брат (менинг акам бор). У тебя есть? — Сенда борми?",
+"Феъл шахсга қараб ўзгаради: я читаю, ты читаешь, он читает, мы читаем, вы читаете, они читают.",
+"Сколько стоит? — бирлик учун (Сколько стоит хлеб?). Сколько стоят? — кўплик учун (Сколько стоят яблоки?).",
+"Ўтган замон: феъл ўзагига -л қўшилади. Эркак: он был, аёл: она была, кўплик: они были.",
+"Об-ҳаво равиш билан айтилади: жарко, холодно. Кимга — дательный келишик: Мне холодно — Менга совуқ.",
+"Буйруқ майли (ҳурмат, «сиз»): идите, поверните, скажите. «Сен» учун: иди, поверни, скажи.",
+"Келаси замон: буду + феъл (я буду гулять) ёки тугалланган феъл (поеду, приглашу).",
+"Касб ҳақида: работать кем? — творительный келишик: работать дизайнером, врачом, учителем.",
+"Нужно / надо + феъл — «...иш керак». Кимга — дательный: Вам нужно спать. Мне надо работать.",
+"Феъл турлари: проверять (жараён, такрорий иш) — проверить (бир марта, натижали иш).",
+"Несмотря на + винительный — «...га қарамай»: несмотря на проблемы — муаммоларга қарамай.",
+"Чтобы + инфинитив — мақсад: чтобы добиться этого — бунга эришиш учун.",
+"Реал шарт: если + келаси замон: Если мы не сократим отходы, климат изменится.",
+"Шарт майли: если бы + ўтган замон..., бы — амалга ошмаган шарт: Если бы я знал — Агар билганимда эди.",
+"Благодаря + дательный — ижобий сабаб: благодаря удалённой работе — масофавий иш туфайли.",
+"Каким бы ни был... — «...қандай бўлмасин». Что бы ни случилось — Нима бўлмасин.",
+"-ся қўшимчали феъл мажҳул маъно беради: традиции передаются — анъаналар ўтказилади.",
+"Деепричастие (равишдош): столкнувшись — «дуч келиб», читая — «ўқиб туриб».",
+"не только..., но и... — «нафақат..., балки...»: не только вводят в заблуждение, но и усиливают."],
+w:[[["здравствуйте","ассалому алайкум (расмий)"],["меня зовут","менинг исмим"],["подруга","дугона"],["учитель","ўқитувчи"],["студент","талаба"],["город","шаҳар"],["большой","катта"],["красивый","чиройли"]],
+[["семья","оила"],["мама","она"],["папа","ота"],["брат","ака / ука"],["сестра","опа / сингил"],["врач","шифокор"],["школа","мактаб"],["дом","уй"]],
+[["вставать","(уйқудан) турмоқ"],["рано","эрта"],["завтракать","нонушта қилмоқ"],["работа","иш"],["автобус","автобус"],["вечером","кечқурун"],["читать","ўқимоқ"],["каждый день","ҳар куни"]],
+[["рынок","бозор"],["покупать","сотиб олмоқ"],["хлеб","нон"],["яблоко","олма"],["молоко","сут"],["сколько стоит","қанча туради"],["дешёвый","арзон"],["сладкий","ширин"]],
+[["на прошлой неделе","ўтган ҳафта"],["бабушка","буви"],["поезд","поезд"],["приготовить","пиширмоқ"],["торт","торт"],["вместе","бирга"],["разговаривать","суҳбатлашмоқ"],["счастливый","бахтли"]],
+[["погода","об-ҳаво"],["жарко","иссиқ"],["холодно","совуқ"],["лето","ёз"],["зима","қиш"],["весна","баҳор"],["дождь","ёмғир"],["зонт","соябон"]],
+[["извините","кечирасиз"],["где","қаерда"],["прямо","тўғрига"],["налево","чапга"],["направо","ўнгга"],["больница","касалхона"],["далеко","узоқ"],["вокзал","вокзал"]],
+[["выходные","дам олиш кунлари"],["горы","тоғлар"],["планировать","режалаштирмоқ"],["отпуск","таътил"],["море","денгиз"],["пригласить","таклиф қилмоқ"],["фотографировать","суратга олмоқ"],["поездка","саёҳат"]],
+[["резюме","резюме"],["собеседование","(ишга қабул) суҳбат"],["волноваться","ҳаяжонланмоқ"],["опыт","тажриба"],["навык","кўникма"],["зарплата","маош"],["коллега","ҳамкасб"],["компания","компания"]],
+[["головная боль","бош оғриғи"],["приём у врача","шифокор қабули"],["причина","сабаб"],["сон","уйқу"],["совет","маслаҳат"],["нужно","керак"],["зарядка","бадантарбия"],["лекарство","дори"]],
+[["смартфон","смартфон"],["полезный","фойдали"],["сообщение","хабар"],["скачать","юклаб олмоқ"],["тратить время","вақт сарфламоқ"],["привычка","одат"],["решить","қарор қилмоқ"],["уведомление","хабарнома"]],
+[["за границу","чет элга"],["аэропорт","аэропорт"],["рейс","рейс, парвоз"],["задержать","кечиктирмоқ"],["багаж","юк"],["несмотря на","...га қарамай"],["культура","маданият"],["незабываемый","унутилмас"]],
+[["стипендия","стипендия"],["мечта","орзу"],["добиться","эришмоқ"],["улучшить","яхшиламоқ"],["эссе","иншо"],["срок","муддат"],["заявка","ариза"],["исследование","тадқиқот"]],
+[["загрязнение","ифлосланиш"],["серьёзный","жиддий"],["сократить","камайтирмоқ"],["отходы","чиқиндилар"],["климат","иқлим"],["переработка","қайта ишлаш"],["предпочитать","афзал кўрмоқ"],["окружающая среда","атроф-муҳит"]],
+[["копить","(пул) йиғмоқ"],["зарплата","маош"],["расход","харажат"],["бюджет","бюджет"],["кредит","кредит"],["позволить себе","қурби етмоқ"],["доход","даромад"],["инвестировать","сармоя киритмоқ"]],
+[["деревня","қишлоқ"],["возможность","имконият"],["напряжённый","асабий, зўриқишли"],["аренда","ижара"],["многолюдный","гавжум"],["спокойный","тинч"],["сосед","қўшни"],["удалённая работа","масофавий иш"]],
+[["беспрецедентный","мисли кўрилмаган"],["эффективный","самарали"],["тем не менее","шунга қарамай"],["заменить","алмаштирмоқ"],["рабочая сила","ишчи кучи"],["появиться","пайдо бўлмоқ"],["этический","ахлоқий"],["полагаться на","таянмоқ"]],
+[["славиться","машҳур бўлмоқ"],["гостеприимство","меҳмондўстлик"],["наследие","мерос"],["ремесло","ҳунар"],["поколение","авлод"],["вызов","синов, муаммо"],["сосуществовать","бирга мавжуд бўлмоқ"],["самобытность","ўзлик"]],
+[["определять","белгиламоқ"],["талант","истеъдод"],["упорство","қатъият"],["неудача","муваффақиятсизлик"],["трудность","қийинчилик"],["ошибка","хато"],["стойкость","бардошлилик"],["отказываться","воз кечмоқ"]],
+[["распространяться","тарқалмоқ"],["дезинформация","нотўғри ахборот"],["заголовок","сарлавҳа"],["вводить в заблуждение","чалғитмоқ"],["надёжный","ишончли"],["источник","манба"],["предвзятость","тарафкашлик"],["критическое мышление","танқидий фикрлаш"]]],
+s:[["Здравствуйте! Меня зовут Азиз.","Я из Ташкента.","Ташкент — большой и красивый город.","Я студент.","Моя подруга Анна — учительница.","Она из Лондона."],
+["Это моя семья.","Мой папа — врач.","Моя мама работает в школе.","У меня есть брат и две сестры.","Мы живём в большом доме.","Я очень люблю свою семью."],
+["Каждый день я встаю рано.","В семь часов я завтракаю.","Потом я еду на работу на автобусе.","Я работаю с девяти до пяти.","Вечером я читаю книгу.","В одиннадцать часов я ложусь спать."],
+["В воскресенье я иду на рынок.","Я покупаю хлеб, яблоки и молоко.","— Сколько стоят яблоки? — спрашиваю я.","— Десять тысяч сумов, — отвечает продавец.","Яблоки дешёвые и очень сладкие.","Ещё я покупаю воду и иду домой."],
+["На прошлой неделе я ездил к бабушке в Самарканд.","Я ехал туда на поезде.","Бабушка приготовила для меня плов.","Вечером мы вместе испекли торт.","Мы много разговаривали и смеялись.","Я был очень счастлив."],
+["Летом в Узбекистане очень жарко.","Иногда бывает сорок градусов.","Зимой холодно, и иногда идёт снег.","Моё любимое время года — весна.","Весной часто идёт дождь, поэтому я беру зонт.","Всё вокруг зелёное и красивое."],
+["— Извините, где находится банк?","— Идите прямо и у больницы поверните налево.","Банк находится рядом с парком.","— Спасибо! Это далеко?","— Нет, всего пять минут пешком.","Вокзал справа, рядом с банком."],
+["В эти выходные я поеду в горы.","Я поеду с братом и двумя друзьями.","Мы будем гулять и фотографировать.","Летом я планирую отпуск на море.","Я приглашу и родителей.","Это будет отличная поездка!"],
+["В прошлом месяце Дилноза отправила резюме в IT-компанию.","Перед собеседованием она очень волновалась.","Менеджер спросил о её опыте и навыках.","Она рассказала, что три года работала дизайнером.","Через неделю ей позвонили с хорошей новостью.","Теперь у неё более высокая зарплата и дружные коллеги."],
+["Целую неделю у Бобура сильно болела голова.","Он записался на приём к врачу.","Врач сказала, что причина — стресс и недостаток сна.","«Вам нужно спать восемь часов и каждый день делать зарядку», — посоветовала она.","Она также выписала лекарство, но только на несколько дней.","Бобур последовал её совету и скоро почувствовал себя гораздо лучше."],
+["Многие люди проверяют смартфон больше пятидесяти раз в день.","Телефон очень полезен: мы отправляем сообщения, читаем новости и скачиваем книги.","Однако многие из нас тратят часы на соцсети.","Мой друг Жасур решил изменить эту привычку.","Он отключил уведомления, а ночью оставлял телефон в другой комнате.","Теперь он лучше спит, и у него больше времени для спорта."],
+["В прошлом году я впервые поехал за границу.","В аэропорту мой рейс задержали на три часа.","Когда мы наконец прилетели в Стамбул, моего багажа не было!","Авиакомпания нашла его на следующий день и привезла в отель.","Несмотря на проблемы, мне очень понравились культура и еда этого города.","Это была незабываемая поездка."],
+["Получить стипендию для учёбы за границей было давней мечтой Мадины.","Чтобы добиться этого, ей нужно было улучшить английский и написать сильное эссе.","Она занималась каждый вечер, даже когда мотивации не хватало.","За два дня до окончания срока она наконец подала заявку.","Через три месяца она получила письмо, которое изменило её жизнь.","Сейчас она занимается исследованиями в области экологии в Германии."],
+["Загрязнение воздуха стало серьёзной проблемой во многих крупных городах.","Эксперты считают, что если мы не сократим отходы, климат продолжит меняться.","Некоторые семьи уже начали сдавать пластик и бумагу на переработку.","Другие предпочитают ходить пешком или ездить на велосипеде вместо машины.","Маленькие изменения кажутся неважными, но вместе они многое меняют.","Защита окружающей среды — ответственность каждого."],
+["Если бы я начал копить раньше, у меня уже была бы машина.","Так сказал мне дядя, когда я получил первую зарплату.","Он посоветовал записывать каждый расход и составлять бюджет на месяц.","«Никогда не бери кредит на то, что не можешь себе позволить», — добавил он.","Следуя его совету, теперь я откладываю двадцать процентов дохода.","В следующем году я планирую инвестировать часть сбережений."],
+["Всё больше молодых людей переезжают из деревень в крупные города.","Города дают больше возможностей, но жизнь там бывает напряжённой.","Аренда дорогая, улицы многолюдные, а дорога на работу занимает часы.","Деревня, напротив, спокойная, и соседи знают друг друга.","В последнее время благодаря удалённой работе некоторые возвращаются в деревню.","Выбор образа жизни зависит от того, что для тебя важнее."],
+["Искусственный интеллект преобразует целые отрасли с беспрецедентной скоростью.","Задачи, на которые раньше уходили дни, теперь выполняются за минуты, что делает бизнес гораздо эффективнее.","Тем не менее многие опасаются, что машины могут заменить значительную часть рабочей силы.","Другие утверждают, что появятся новые профессии, как это было после промышленной революции.","Возникают и этические вопросы: о частной жизни и о том, насколько мы должны полагаться на алгоритмы.","Каким бы ни был итог, умение адаптироваться к переменам станет необходимым навыком."],
+["Узбекистан славится своим гостеприимством и богатым культурным наследием.","Древние ремёсла, такие как керамика и шёлкоткачество, передаются из поколения в поколение.","Однако глобализация бросает вызов: молодёжь всё больше увлекается международными трендами.","Одни считают, что традиции обречены исчезнуть, другие уверены, что они могут сосуществовать с современной жизнью.","Многие мастера теперь продают свои изделия онлайн, находя покупателей по всему миру.","Похоже, сохранять традиции — значит не сопротивляться переменам, а находить в них свою самобытность."],
+["Психологи давно спорят о том, что на самом деле определяет успех.","Талант, безусловно, играет роль, но исследования показывают, что упорство важнее.","Люди с установкой на рост воспринимают неудачу не как приговор, а как обратную связь.","Столкнувшись с трудностью, они анализируют свои ошибки и пробуют снова.","Стойкость не даётся от рождения: её можно развить с помощью практики.","Если бы больше людей понимали это, меньше бы так рано отказывались от своих целей."],
+["В цифровую эпоху информация распространяется быстрее, чем когда-либо.","К сожалению, то же самое происходит и с дезинформацией, которая часто скрывается за громкими заголовками.","Ложные новости не только вводят читателей в заблуждение, но и усиливают раскол в обществе.","Прежде чем поделиться статьёй, стоит проверить, надёжен ли источник.","Сравнение нескольких изданий помогает выявить возможную предвзятость.","В конечном счёте критическое мышление — наша лучшая защита от манипуляций."]]}
+};
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/[’`]/g,"'").replace(/[^\p{L}\p{N}\s']/gu,' ').replace(/\s+/g,' ').trim();
+const lsG=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('til:'+k));return v??d}catch(e){return d}};
+const lsS=(k,v)=>{try{localStorage.setItem('til:'+k,JSON.stringify(v))}catch(e){}};
+const I={spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19V5M8 7h7"/></svg>',
+ dict:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h7M4 18h10M17 9l3 9M14 18l3-9M15 15h4"/></svg>',
+ st:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>'};
+
+/* ---------- state ---------- */
+let lang=lsG('lang','en');if(!C[lang])lang='en';
+const P=lsG('p',{});for(const k of ['en','ru'])P[k]=P[k]||{d:{},k:{}};
+let slow=lsG('slow',false),view='home',S=null,dlv='all',dq='';
+const save=()=>{lsS('p',P);lsS('lang',lang);lsS('slow',slow)};
+const K=()=>P[lang];
+const lvOf=i=>LV[Math.floor(i/4)];
+const nextIdx=()=>{for(let i=0;i<L.length;i++)if(K().d[i]==null)return i;return -1};
+const SK=[['w','Сўзлар'],['r','Ўқиш'],['l','Тинглаш'],['wr','Ёзиш'],['sp','Гапириш'],['g','Қоида'],['t','Тест']];
+const markSk=(i,k)=>{const o=K().k[i]=K().k[i]||{};if(!o[k]){o[k]=1;save()}};
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>e.classList.add('hide'),2600)}
+
+/* ---------- speech out ---------- */
+let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};
+if(window.speechSynthesis){loadV();speechSynthesis.onvoiceschanged=loadV}
+function pickV(code){const c=v=>v.lang.replace('_','-');const p=code.slice(0,2);
+  return voices.find(v=>c(v)===code&&/premium|enhanced|siri/i.test(v.name))||voices.find(v=>c(v)===code)||voices.find(v=>c(v).startsWith(p))}
+let playing=null;
+function say(t,end){
+  if(!window.speechSynthesis){toast('Бу қурилмада овоз ишламайди');return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[—«»]/g,' '));
+  u.lang=C[lang].code;const v=pickV(u.lang);if(v)u.voice=v;u.rate=slow?.7:.95;
+  if(end)u.onend=end;speechSynthesis.speak(u)}
+function stopAll(){playing=null;try{speechSynthesis.cancel()}catch(e){}}
+
+/* ---------- speech in ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recog=null,mrec=null;
+function score(heard,target){const t=norm(target).split(' '),h=new Set(norm(heard).split(' '));if(!t.length)return 0;return Math.round(t.filter(w=>h.has(w)).length/t.length*100)}
+
+/* ---------- task builders ---------- */
+const lsn=i=>({...L[i],g:C[lang].g[i],w:C[lang].w[i],s:C[lang].s[i]});
+const mc=(prompt,opts,ans,extra)=>{const o=shuf(opts.map((x,j)=>({x,c:j===ans})));return{type:'mc',prompt,opts:o.map(z=>z.x),ans:o.findIndex(z=>z.c),pick:[],done:false,...extra}};
+const chipsOf=s=>s.replace(/[.,!?;:«»"—]/g,' ').split(/\s+/).filter(Boolean);
+function build(i){
+  const d=lsn(i),ws=shuf(d.w),single=d.w.filter(w=>!w[0].includes(' ')),sent=d.s.map((s,j)=>({s,uz:d.uz[j]}));
+  const shortS=sent.filter(x=>chipsOf(x.s).length>=3).sort((a,b)=>chipsOf(a.s).length-chipsOf(b.s).length);
+  const other=(arr,k,v)=>shuf(arr.filter(x=>x[k]!==v)).slice(0,2).map(x=>x[k]);
+  return{i,step:'w',
+   read:d.q.map(q=>mc(q[0],[q[1],q[2],q[3]],0)),
+   lis:[...shuf(sent).slice(0,3).map(x=>mc('Тингланг ва гапнинг маъносини танланг',[x.uz,...other(sent,'uz',x.uz)],0,{audio:x.s})),
+        ...shuf(single).slice(0,2).map(w=>({type:'dict',audio:w[0],val:'',res:null}))],
+   wri:[...shortS.slice(0,2).map(x=>({type:'build',target:x.s,uz:x.uz,pool:shuf(chipsOf(x.s).map((t,j)=>({t,j}))),pick:[],res:null})),
+        ...ws.slice(0,3).map(w=>({type:'tr',uz:w[1],target:w[0],val:'',res:null}))],
+   spk:[...ws.slice(3,6).map(w=>({text:w[0],uz:w[1],res:null})),...shortS.slice(0,2).map(x=>({text:x.s,uz:x.uz,res:null}))],
+   test:null};
+}
+function buildTest(i){const d=lsn(i),ws=shuf(d.w);const oth=(v,k)=>shuf(d.w.filter(w=>w[k]!==v)).slice(0,2).map(w=>w[k]);
+  return[...ws.slice(0,4).map(w=>mc('Бу сўз нима маънони англатади?',[w[1],...oth(w[1],1)],0,{big:w[0]})),
+   ...ws.slice(4,6).map(w=>mc('Таржимасини танланг',[w[0],...oth(w[0],0)],0,{big:w[1]})),
+   ...ws.slice(6,8).map(w=>mc('Тингланг ва маъносини танланг',[w[1],...oth(w[1],1)],0,{audio:w[0]}))].map(q=>({...q,once:true}))}
+
+/* ---------- render ---------- */
+function render(){
+  document.body.className=lang;
+  document.querySelector('meta[name=theme-color]').content=lang==='ru'?'#c3283a':'#2350d8';
+  $('#tabs').innerHTML=[['home','Дарслар',I.book],['dict','Луғат',I.dict],['stats','Натижалар',I.st]].map(([v,n,ic])=>`<button data-nav="${v}" class="${view===v||(v==='home'&&view==='lesson')?'on':''}">${ic}${n}</button>`).join('');
+  if(view==='lesson')return rLesson();
+  $('#hdr').innerHTML=`<div class="hr"><h1>Тил<small>Инглиз ва рус тили · ўзбекча тушунтириш</small></h1><div class="seg">${['en','ru'].map(k=>`<button data-lang="${k}" class="${lang===k?'on':''}">${C[k].name}</button>`).join('')}</div></div>`;
+  ({home:rHome,dict:rDict,stats:rStats})[view]();
+}
+function rHome(){
+  const n=nextIdx(),dn=Object.keys(K().d).length;
+  let h=n>=0?`<div class="hero"><span class="note">${dn?'Давом эттиринг':'Шу ердан бошланг'} · ${lvOf(n)}, ${n+1}-дарс</span><b>${esc(L[n].t)}</b><p class="note" style="margin:0 0 12px">Сўзлар → ўқиш → тинглаш → ёзиш → гапириш → қоида → тест</p><button class="btn full" data-open="${n}">${I.play} ${dn?'Давом этиш':'Бошлаш'}</button></div>`
+   :`<div class="hero"><b>Барча ${L.length} та дарс тугади!</b><p class="note" style="margin:0">Хоҳлаган дарсни такрорлашингиз ёки бошқа тилга ўтишингиз мумкин.</p></div>`;
+  LV.forEach((lv,li)=>{const ids=[0,1,2,3].map(x=>li*4+x),dc=ids.filter(i=>K().d[i]!=null).length;
+    h+=`<div class="lvh"><h2>${lv} · ${LVN[lv]}</h2><span>${dc} / 4</span></div>`;
+    h+=ids.map(i=>{const done=K().d[i]!=null,cur=i===n,sk=K().k[i]||{};
+      return `<button class="ls" data-open="${i}"><span class="nb ${done?'done':cur?'cur':''}">${done?I.ok:i+1}</span><span class="lt"><b>${esc(L[i].t)}</b><small>${cur?'Навбатдаги дарс':done?'Бажарилди':'Ҳали ўтилмаган'}</small><span class="dots">${SK.map(([k])=>`<i class="${sk[k]?'on':''}"></i>`).join('')}</span></span>${done?`<span class="sc">${K().d[i]}/8</span>`:''}</button>`}).join('')});
+  $('#main').innerHTML=h;
+}
+function rDict(){
+  const all=[];C[lang].w.forEach((ws,i)=>ws.forEach(w=>all.push({w:w[0],uz:w[1],lv:lvOf(i),i})));
+  const q=norm(dq),list=all.filter(x=>(dlv==='all'||x.lv===dlv)&&(!q||norm(x.w).includes(q)||norm(x.uz).includes(q)));
+  $('#main').innerHTML=`<h2>Луғат · ${C[lang].name}</h2><p class="sub">${all.length} та сўз. Сўзни босиб талаффузини эшитинг.</p>
+  <input type="text" id="dq" placeholder="Қидириш: сўз ёки таржима" value="${esc(dq)}" autocomplete="off">
+  <div class="flt">${['all',...LV].map(l=>`<button data-dlv="${l}" class="${dlv===l?'on':''}">${l==='all'?'Ҳаммаси':l}</button>`).join('')}</div>
+  ${list.map(x=>`<div class="w"><span class="t"><b>${esc(x.w)}</b><span>${esc(x.uz)}</span></span><span class="lvc">${x.lv}</span><button class="spk" data-say="${esc(x.w)}" aria-label="Тинглаш">${I.spk}</button></div>`).join('')||'<p class="note">Ҳеч нарса топилмади.</p>'}`;
+  const inp=$('#dq');inp.oninput=e=>{dq=e.target.value;const pos=e.target.selectionStart;rDict();const n=$('#dq');n.focus();n.setSelectionRange(pos,pos)};
+}
+function rStats(){
+  const per=k=>Object.keys(P[k].d).length;
+  let h=`<h2>Натижалар</h2>`+['en','ru'].map(k=>`<div class="card"><div class="kv"><b>${C[k].name}</b><span>${per(k)} / ${L.length} дарс</span></div><div class="bar"><i style="width:${per(k)/L.length*100}%"></i></div></div>`).join('');
+  h+=`<h3>${C[lang].name}: даражалар</h3>`+LV.map((lv,li)=>{const ids=[0,1,2,3].map(x=>li*4+x),dc=ids.filter(i=>K().d[i]!=null).length,sc=ids.reduce((s,i)=>s+(K().d[i]||0),0);
+    return `<div class="card"><div class="kv"><b>${lv} · ${LVN[lv]}</b><span>${dc}/4${dc?' · ўртача '+Math.round(sc/dc/8*100)+'%':''}</span></div><div class="bar"><i style="width:${dc/4*100}%"></i></div></div>`}).join('');
+  h+=`<h3>Кўникмалар</h3><div class="card">`+SK.slice(0,5).map(([k,n])=>{const c=Object.values(K().k).filter(o=>o[k]).length;return `<div class="kv" style="margin:6px 0"><span>${n}</span><b>${c} / ${L.length}</b></div>`}).join('')+`</div>`;
+  h+=`<h3>Созламалар</h3><div class="card row"><span class="grow">Секин талаффуз</span><button class="btn ${slow?'':'out'}" id="slow">${slow?'Ёқилган':'Ўчирилган'}</button></div>
+  <div class="card row"><span class="grow">Овозни текшириш</span><button class="btn sec" data-say="${lang==='en'?'Hello! How are you today?':'Здравствуйте! Как у вас дела?'}">${I.spk} Тинглаш</button></div>
+  <div class="card row"><span class="grow">${C[lang].name} бўйича натижаларни ўчириш</span><button class="btn out" id="rst">Ўчириш</button></div>
+  <p class="note">Маълумотлар фақат шу телефонда сақланади. Гапириш машқи учун айфон микрофонга рухсат сўрайди.</p>`;
+  $('#main').innerHTML=h;
+  $('#slow').onclick=()=>{slow=!slow;save();rStats()};
+  let arm=false;$('#rst').onclick=e=>{if(!arm){arm=true;e.target.textContent='Аниқми? Яна босинг';e.target.classList.add('sec');return}P[lang]={d:{},k:{}};save();toast('Натижалар ўчирилди');rStats()};
+}
+
+/* ---------- lesson ---------- */
+function openL(i){stopAll();S=build(i);view='lesson';markSk(i,'w');render();scrollTo(0,0)}
+function rLesson(){
+  const i=S.i,sk=K().k[i]||{};
+  $('#hdr').innerHTML=`<div class="hr"><button class="ib" data-nav="home" aria-label="Орқага">${I.back}</button><h1>${esc(L[i].t)}<small>${C[lang].name} · ${lvOf(i)} · ${i+1}-дарс</small></h1></div>
+  <div class="steps">${SK.map(([k,n])=>`<button data-step="${k}" class="${S.step===k?'on':''}">${sk[k]?'✓ ':''}${n}</button>`).join('')}</div>`;
+  ({w:sWords,r:sRead,l:sLis,wr:sWri,sp:sSpk,g:sGram,t:sTest})[S.step]();
+  const ix=SK.findIndex(x=>x[0]===S.step);
+  if(ix<SK.length-1)$('#main').insertAdjacentHTML('beforeend',`<div class="foot"><button class="btn full" data-step="${SK[ix+1][0]}">Кейинги: ${SK[ix+1][1]} →</button></div>`);
+  $('.steps .on')?.scrollIntoView({inline:'center',block:'nearest'});
+}
+function sWords(){const d=lsn(S.i);
+  $('#main').innerHTML=`<h2>Янги сўзлар</h2><p class="sub">Ҳар бир сўзни тингланг ва овоз чиқариб такрорланг.</p>
+  <button class="btn sec" id="pall">${playing==='w'?I.stop+' Тўхтатиш':I.play+' Ҳаммасини тинглаш'}</button>
+  <div style="margin-top:8px">${d.w.map((w,j)=>`<div class="w"><span class="t"><b>${esc(w[0])}</b><span>${esc(w[1])}</span></span><button class="spk" data-say="${esc(w[0])}" aria-label="Тинглаш">${I.spk}</button></div>`).join('')}</div>`;
+  $('#pall').onclick=()=>{if(playing==='w'){stopAll();sWordsR();return}playing='w';let j=0;const nx=()=>{if(playing!=='w'||j>=d.w.length){playing=null;sWordsR();return}say(d.w[j++][0],()=>setTimeout(nx,700))};nx();sWordsR()};
+}
+const sWordsR=()=>{if(view==='lesson'&&S.step==='w')rLesson()};
+let showTr=false,curS=-1;
+function sRead(){const d=lsn(S.i);
+  $('#main').innerHTML=`<h2>Ўқиш · Reading</h2><p class="sub">Ҳикояни ўқинг. Гапни босиб тингланг.</p>
+  <div class="row" style="margin-bottom:10px"><button class="btn sec" id="ps">${playing==='s'?I.stop+' Тўхтатиш':I.play+' Овозли ҳикоя'}</button><button class="btn out" id="tr">${showTr?'Таржимани яшириш':'Таржимани кўрсатиш'}</button></div>
+  <div class="card" style="padding:6px">${d.s.map((s,j)=>`<button class="sen ${curS===j?'on':''}" data-sen="${j}">${esc(s)}${showTr?`<small>${esc(d.uz[j])}</small>`:''}</button>`).join('')}</div>
+  <h3>Матн бўйича саволлар</h3>${S.read.map((q,k)=>qHtml(q,'read',k)).join('')}`;
+  $('#tr').onclick=()=>{showTr=!showTr;rLesson()};
+  $('#ps').onclick=()=>{if(playing==='s'){stopAll();curS=-1;rLesson();return}playing='s';let j=0;const nx=()=>{if(playing!=='s'||j>=d.s.length){playing=null;curS=-1;if(S.step==='r')rLesson();return}curS=j;if(S.step==='r')rLesson();say(d.s[j++],()=>setTimeout(nx,350))};nx()};
+}
+function qHtml(q,grp,k){
+  const head=q.audio?`<button class="spk big" data-say="${esc(q.audio)}" aria-label="Тинглаш" style="margin-bottom:6px">${I.spk}</button>`:q.big?`<div class="big">${esc(q.big)}</div>`:'';
+  return `<div class="q"><p>${esc(q.prompt)}</p>${head}${q.opts.map((o,j)=>{const p=q.pick.includes(j);const cls=p?(j===q.ans?'ok':'bad'):(q.done&&q.once&&j===q.ans?'ok':'');return `<button class="op ${cls}" data-mc="${grp}:${k}:${j}">${esc(o)}</button>`}).join('')}</div>`}
+function sLis(){
+  $('#main').innerHTML=`<h2>Тинглаш · Listening</h2><p class="sub">Динамик белгисини босинг, диққат билан тингланг. Керак бўлса, қайта тингланг.</p>`+
+  S.lis.map((t,k)=>t.type==='mc'?qHtml(t,'lis',k):`<div class="q"><p>Диктант: эшитганингизни ёзинг</p><div class="row"><button class="spk big" data-say="${esc(t.audio)}">${I.spk}</button><input type="text" class="grow" data-in="lis:${k}" value="${esc(t.val)}" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1"></div><div class="row" style="margin-top:8px"><button class="btn sec" data-chk="lis:${k}">Текшириш</button></div>${t.res?`<div class="res ${t.res}">${t.res==='ok'?'Тўғри!':'Тўғри жавоб: '+esc(t.audio)}</div>`:''}</div>`).join('');
+}
+function sWri(){
+  $('#main').innerHTML=`<h2>Ёзиш · Writing</h2><p class="sub">Сўзлардан гап тузинг ва таржима қилинг.</p>`+
+  S.wri.map((t,k)=>t.type==='build'?`<div class="q"><p>Гап тузинг: «${esc(t.uz)}»</p><div class="ans chips">${t.pick.map((pj,m)=>`<button data-unp="${k}:${m}">${esc(t.pool[pj].t)}</button>`).join('')}</div><div class="chips">${t.pool.map((c,pj)=>t.pick.includes(pj)?'':`<button data-pk="${k}:${pj}">${esc(c.t)}</button>`).join('')}</div><div class="row" style="margin-top:10px"><button class="btn sec" data-chk="wri:${k}">Текшириш</button><button class="btn out" data-clr="${k}">Тозалаш</button></div>${t.res?`<div class="res ${t.res}">${t.res==='ok'?'Тўғри!':'Тўғри жавоб: '+esc(t.target)}</div>`:''}</div>`
+  :`<div class="q"><p>Таржима қилиб ёзинг:</p><div class="big">${esc(t.uz)}</div><input type="text" data-in="wri:${k}" value="${esc(t.val)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${C[lang].name} тилида"><div class="row" style="margin-top:8px"><button class="btn sec" data-chk="wri:${k}">Текшириш</button><button class="btn out" data-hint="${k}">Ёрдам</button></div>${t.res?`<div class="res ${t.res}">${t.res==='ok'?'Тўғри!':'Тўғри жавоб: '+esc(t.target)}</div>`:''}</div>`).join('');
+}
+function sSpk(){
+  const canSR=!!SR,canRec=!!(navigator.mediaDevices&&window.MediaRecorder);
+  $('#main').innerHTML=`<h2>Гапириш · Speaking</h2><p class="sub">${canSR?'Аввал тингланг, кейин микрофонни босиб овоз чиқариб айтинг. Илова сизни эшитиб, баҳо беради.':canRec?'Тингланг, кейин ўзингизни ёзиб олинг ва солиштиринг.':'Тингланг ва овоз чиқариб 3 марта такрорланг.'}</p>`+
+  S.spk.map((t,k)=>`<div class="q"><div class="big" style="font-size:${t.text.length>30?'20px':'26px'}">${esc(t.text)}</div><p class="note" style="font-weight:400">${esc(t.uz)}</p><div class="row"><button class="spk" data-say="${esc(t.text)}" aria-label="Тинглаш">${I.spk}</button>${canSR||canRec?`<button class="spk ${S.recK===k?'rec':''}" data-rec="${k}" aria-label="Гапириш">${S.recK===k?I.stop:I.mic}</button>`:`<button class="btn out" data-selfok="${k}">Айтдим ✓</button>`}${t.url?`<button class="spk" data-pb="${k}" aria-label="Ўзимни тинглаш">${I.play}</button>`:''}</div>${t.res!=null&&t.heard!=null?`<div class="res ${t.res>=70?'ok':'bad'}">${t.res>=70?'Зўр! ':'Яна уриниб кўринг. '}${t.res}% · Сиз: «${esc(t.heard)}»</div>`:t.res!=null?`<div class="res ok">Бажарилди</div>`:''}</div>`).join('');
+}
+function sGram(){const d=lsn(S.i);markSk(S.i,'g');
+  $('#main').innerHTML=`<h2>Қоида</h2><div class="rule">${esc(d.g)}</div><h3>Ҳикоядан мисоллар</h3>${d.s.slice(0,3).map((s,j)=>`<div class="w"><span class="t"><b style="font-size:17px">${esc(s)}</b><span>${esc(d.uz[j])}</span></span><button class="spk" data-say="${esc(s)}">${I.spk}</button></div>`).join('')}`}
+function sTest(){
+  if(!S.test)S.test=buildTest(S.i);
+  const ans=S.test.filter(q=>q.done).length,ok=S.test.filter(q=>q.done&&q.pick[0]===q.ans).length,fin=ans===S.test.length;
+  let h=`<h2>Якуний тест</h2><p class="sub">8 та савол. Дарс бажарилган ҳисобланиши учун камида 6 та тўғри жавоб керак. Ҳар бир саволга битта уриниш.</p>`;
+  if(fin){const pass=ok>=6;const best=K().d[S.i];
+    if(pass&&(best==null||ok>best)){K().d[S.i]=ok;markSk(S.i,'t');save()}
+    const nx=nextIdx();
+    h+=`<div class="hero" style="text-align:center"><div class="big-score" style="color:${pass?'var(--ok)':'var(--bad)'}">${ok}/8</div><b style="color:inherit">${pass?'Дарс бажарилди!':'Бажарилмади — яна уриниб кўринг'}</b><div class="row" style="justify-content:center;margin-top:12px"><button class="btn out" id="retry">Қайта топшириш</button>${pass&&nx>=0?`<button class="btn" data-open="${nx}">Кейинги дарс →</button>`:''}</div></div>`}
+  h+=S.test.map((q,k)=>qHtml(q,'test',k)).join('');
+  $('#main').innerHTML=h;
+  $('#retry')&&($('#retry').onclick=()=>{S.test=buildTest(S.i);rLesson();scrollTo(0,0)});
+}
+function checkDone(){const i=S.i;
+  if(S.read.every(q=>q.done))markSk(i,'r');
+  if(S.lis.every(t=>t.done||t.res))markSk(i,'l');
+  if(S.wri.every(t=>t.res))markSk(i,'wr');
+  if(S.spk.every(t=>t.res!=null))markSk(i,'sp')}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.nav){stopAll();view=D.nav;render();scrollTo(0,0);return}
+  if(D.lang){stopAll();lang=D.lang;save();render();return}
+  if(D.open!=null){openL(+D.open);return}
+  if(D.say!=null){say(D.say);return}
+  if(D.dlv){dlv=D.dlv;rDict();return}
+  if(D.step){stopAll();curS=-1;S.step=D.step;rLesson();scrollTo(0,0);return}
+  if(D.sen!=null){const j=+D.sen;playing=null;curS=j;rLesson();say(lsn(S.i).s[j],()=>{curS=-1;if(S.step==='r')rLesson()});return}
+  if(D.mc){const[g,k,j]=D.mc.split(':');const q=S[g][+k];if(q.done&&(q.once||q.pick.includes(q.ans)))return;
+    if(q.once){q.pick=[+j];q.done=true}else{if(!q.pick.includes(+j))q.pick.push(+j);if(+j===q.ans)q.done=true}
+    if(g!=='test'){checkDone();toast(+j===q.ans?'Тўғри!':'Нотўғри, яна танланг')}
+    rLesson();return}
+  if(D.chk){const[g,k]=D.chk.split(':'),t=S[g][+k];
+    if(t.type==='build'){if(!t.pick.length)return;t.res=norm(t.pick.map(pj=>t.pool[pj].t).join(' '))===norm(t.target)?'ok':'bad'}
+    else{const v=norm(t.val);if(!v){toast('Аввал ёзинг');return}const tg=t.type==='dict'?t.audio:t.target;
+      t.res=(v===norm(tg)||norm(tg).split(' ').filter(Boolean).length>1&&norm(tg).replace(/\s/g,'')===v.replace(/\s/g,''))?'ok':'bad'}
+    checkDone();rLesson();return}
+  if(D.pk){const[k,pj]=D.pk.split(':');S.wri[+k].pick.push(+pj);S.wri[+k].res=null;rLesson();return}
+  if(D.unp){const[k,m]=D.unp.split(':');S.wri[+k].pick.splice(+m,1);S.wri[+k].res=null;rLesson();return}
+  if(D.clr!=null){S.wri[+D.clr].pick=[];S.wri[+D.clr].res=null;rLesson();return}
+  if(D.hint!=null){const t=S.wri[+D.hint];toast('Биринчи ҳарфлари: '+t.target.slice(0,Math.max(1,Math.ceil(t.target.length/3)))+'…');return}
+  if(D.selfok!=null){S.spk[+D.selfok].res=100;checkDone();rLesson();return}
+  if(D.pb!=null){const u=S.spk[+D.pb].url;if(u){try{await new Audio(u).play()}catch(x){}}return}
+  if(D.rec!=null){const k=+D.rec,t=S.spk[k];
+    if(S.recK===k){try{recog&&recog.stop()}catch(x){}try{mrec&&mrec.state!=='inactive'&&mrec.stop()}catch(x){}return}
+    stopAll();
+    if(SR){recog=new SR();recog.lang=C[lang].code;recog.interimResults=false;recog.maxAlternatives=3;
+      recog.onresult=ev=>{const alts=[...ev.results[0]].map(a=>a.transcript);let best=alts[0]||'',bs=-1;alts.forEach(a=>{const s=score(a,t.text);if(s>bs){bs=s;best=a}});t.heard=best;t.res=bs;checkDone()};
+      recog.onerror=ev=>{toast(ev.error==='not-allowed'?'Микрофонга рухсат беринг (Настройки → Safari → Микрофон)':'Эшитилмади, яна уриниб кўринг')};
+      recog.onend=()=>{S.recK=null;if(S.step==='sp')rLesson()};
+      try{recog.start();S.recK=k;rLesson()}catch(x){toast('Микрофон ишламади')}
+    }else{
+      try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];mrec=new MediaRecorder(st);
+        mrec.ondataavailable=ev=>ch.push(ev.data);
+        mrec.onstop=()=>{st.getTracks().forEach(x=>x.stop());t.url=URL.createObjectURL(new Blob(ch,{type:mrec.mimeType}));t.res=100;t.heard=null;S.recK=null;checkDone();rLesson()};
+        mrec.start();S.recK=k;rLesson();setTimeout(()=>{if(mrec.state==='recording')mrec.stop()},8000)
+      }catch(x){toast('Микрофонга рухсат берилмади')}
+    }
+    return}
+});
+document.addEventListener('input',e=>{const t=e.target.dataset.in;if(!t||!S)return;const[g,k]=t.split(':');S[g][+k].val=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.in){const b=document.querySelector(`[data-chk="${e.target.dataset.in}"]`);b&&b.click()}});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+}
+</script>
+</body>
+</html>
